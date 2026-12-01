@@ -1,0 +1,21 @@
+# Render Blueprint: one private web service with an encrypted-at-rest disk for the database.
+services:
+  - type: web
+    name: iam-projection-studio
+    runtime: docker
+    plan: starter            # persistent disks need a paid instance
+    region: virginia
+    healthCheckPath: /healthz
+    disk:
+      name: studio-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_KEY        # encrypts saved client work; Render generates it
+        generateValue: true
+      - key: ADMIN_USERNAME  # first admin, entered in the Render dashboard
+        sync: false
+      - key: ADMIN_PASSWORD  # temporary; must be changed at first sign-in
+        sync: false
+      - key: ADMIN_DISPLAY
+        sync: false

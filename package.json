@@ -1,0 +1,11 @@
+{
+  "name": "iam-projection-studio-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IAM Projection Studio website with sign-in. Prototype, not for client use.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "update-studio": "cp ../projection-studio-standalone.html studio/projection-studio-standalone.html"
+  }
+}
