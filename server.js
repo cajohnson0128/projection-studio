@@ -99,7 +99,7 @@ function open(buf, aad) {
   const u = (process.env.ADMIN_USERNAME || "").trim(), p = process.env.ADMIN_PASSWORD || "";
   const resetRaw = Object.keys(process.env).find(k => k.trim().toUpperCase() === "ADMIN_RESET");
   const wantReset = resetRaw !== undefined && /^\s*(1|true|yes|on)\s*$/i.test(process.env[resetRaw]);
-  if (resetRaw !== undefined && !wantReset) console.warn(`ADMIN_RESET is set to "${process.env[resetRaw]}"; use 1 to reset the admin password.`);
+  if (resetRaw !== undefined && !wantReset) console.warn("ADMIN_RESET is set, but not to 1, so no reset ran. Set its value to 1.");
   if (wantReset && (!u || !p)) console.warn("ADMIN_RESET is on, but ADMIN_USERNAME or ADMIN_PASSWORD is empty, so nothing was reset.");
   if (n === 0) {
     if (!u || !p) { console.warn("No users yet. Set ADMIN_USERNAME and ADMIN_PASSWORD to create the first admin."); return; }
