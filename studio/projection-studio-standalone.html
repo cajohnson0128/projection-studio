@@ -477,8 +477,9 @@ const HZ=()=>S.horizon===10?10:5,DET=()=>!!S.detail,WBM=()=>S.meth==="workbook",
 let PT=null; // sensitivity perturbation, set only while the Sensitivity tab runs the model
 const nz=v=>v!=null&&v!==""&&isFinite(v)?+v:null;
 function drvRate(d,k,t){const dv=d.drv&&d.drv[k];if(!dv||!dv.on||!DET())return null;const i=SEG(t),vg=nz(dv.vg&&dv.vg[i]),pg=nz(dv.pg&&dv.pg[i]);return vg==null&&pg==null?null:(1+(vg||0))*(1+(pg||0))-1}
+const TCAP=.10;// starting trend growth is held within ±10% a year so one noisy year does not drive the base case; client projections and drivers are not capped
 function baseRate(d,k,t){const dr=drvRate(d,k,t);if(dr!=null)return{r:dr,src:`Driver: ${(d.drv[k].vl||"volume")} × ${d.drv[k].ul||"price"}`};const pj=pjOf(d,k,SEG(t));if(pj!=null)return{r:pj,src:"Client projection"};
- if(S.basis==="trend"){const tr=trendOf(hist(d,k),S.win);if(tr!=null)return{r:tr,src:`Client ${Math.min(S.win,d.core.length)}-yr trend`};return{r:CASES.base[k],src:"Workbook rate (no usable trend)"}}
+ if(S.basis==="trend"){const tr=trendOf(hist(d,k),S.win);if(tr!=null){const cap=TCAP,c=Math.max(-cap,Math.min(cap,tr));return{r:c,src:`Client ${Math.min(S.win,d.core.length)}-yr trend`+(c!==tr?` (${(tr*100).toFixed(1)}%, capped at ±${Math.round(cap*100)}%)`:""),capped:c!==tr}}return{r:CASES.base[k],src:"Workbook rate (no usable trend)"}}
  return{r:CASES.base[k],src:"Workbook rate"}}
 function growth(d,k,cs,t){return baseRate(d,k,t).r+(cs[k]-CASES.base[k])+(PT&&PT.g&&PT.g[k]||0)+(levOn()&&S.lev?((k==="direct"||k==="admin")?(S.lev.cost||0):(S.lev.rev||0)):0)}
 function ports(){if(S.psrc==="linked"&&IAM.prop){const L=IAM.prop(S.client);if(L&&L.ok){const a=L.list;a.linked=true;a.label=L.label;a.asof=L.asof;a.taxo=L.taxo;a.pset=L.set;a.pstatus=L.status;return a}const a=P.map(p=>({n:p.n,w:p.w,st:stats(p.w),stress:p.stress}));a.why=L?L.why:"Portfolio proposal not ready.";return a}
@@ -1036,7 +1037,7 @@ const SHOCKS=[["Base case, no shock",null,{}],["Market downturn in year 1",{mkt:
 const Z90=1.2816;
 function grade(m,v){const g=m.g&&m.g();if(!g||v==null||!isFinite(v))return null;const gap=g[0]===">="?v-g[1]:g[1]-v,rel=gap/Math.max(Math.abs(g[1]),1e-9);return rel<-1e-9?"r":rel<.1?"a":"g"}
 function ccData(M){const d=M.d,ys=d.yrs||YRS,L=ys.length-1,cur=M.res[0],rec=M.res[1]||M.res[0],PS=[cur,rec],nm=PS.map(r=>r.p.n),col=[CC.cur,CC.rec],xs=M.ops.map(o=>o.yr),YN=xs.at(-1),N=xs.length,cn={base:"Base",down:"Downside",up:"Upside"}[S.case];
- const src=`Source: ${d.name} audited financials FY${ys[0]}${L?"–FY"+ys[L]:""}; ${PRODUCT_NAME}, ${cn} case${S.bshock?`, revenue ${pc(S.bshock,0)} below plan`:""}; ${M.linked?"portfolios from the portfolio proposal"+(M.plabel?" ("+M.plabel+")":""):"workbook example allocations"}. Prototype, not for client use.`;
+ const src=`Source: ${d.name} ${d.sample==="public990"?"Forms 990 and 990-PF":"audited financials"} FY${ys[0]}${L?"–FY"+ys[L]:""}; ${PRODUCT_NAME}, ${cn} case${S.bshock?`, revenue ${pc(S.bshock,0)} below plan`:""}; ${M.linked?"portfolios from the portfolio proposal"+(M.plabel?" ("+M.plabel+")":""):"workbook example allocations"}. Prototype, not for client use.`;
  const mind=PS.map(r=>Math.min(...r.rows.map(x=>x.days))),endv=PS.map(r=>r.rows.at(-1).end),de=endv[1]-endv[0];
  const C=[];
  C.push({id:"cmp",title:`${nm[1]} ends FY${YN} ${KM(Math.abs(de))} ${de>=0?"above":"below"} ${nm[0]}`+(Math.round(mind[1])===Math.round(mind[0])?`; lowest days cash is ${Math.round(mind[1])} on both`:`, with lowest days cash of ${Math.round(mind[1])} vs. ${Math.round(mind[0])}`),sub:`Operating days cash (cash outside the portfolio) and portfolio value, ${nm[0]} vs. ${nm[1]}, ${cn} case. Days cash including investments, rating-agency style, in FY${YN}: ${Math.round(cur.rows.at(-1).daysAll)} vs. ${Math.round(rec.rows.at(-1).daysAll)}.`,src,
@@ -1059,8 +1060,8 @@ function ccData(M){const d=M.d,ys=d.yrs||YRS,L=ys.length-1,cur=M.res[0],rec=M.re
  const parts=p=>p.grp?Object.entries(p.grp).filter(x=>x[1]>.0005):[["US equities",p.w.eq],["US bonds",p.w.bd],["Cash",p.w.cs]];
  const AP=[0,1].map(i=>{const r=PS[i];return{n:nm[i],col:col[i],parts:parts(r.p),stats:[["Expected return after fees",pc(r.rn)],["Volatility",pc(r.st.v)],["Income yield",pc(r.st.y)],["Year 1 stress",pc(r.p.stress)]]}});
  const PC=M.linked&&IAM.propCharts?IAM.propCharts(S.client):null;
- if(PC){const ok=PC.ports.filter(p=>p.ok);if(ok.length>1){const hiR=ok.reduce((a,p)=>p.r>a.r?p:a),loV=ok.reduce((a,p)=>p.v<a.v?p:a);
-  C.push({id:"risk",title:`${ok.length} allocations compared: ${hiR.n} has the highest expected return (${pc(hiR.r)}), ${loV.n} the lowest volatility (${pc(loV.v)})`,sub:`Expected return after fees against annual volatility for every allocation in the portfolio proposal. Market assumptions: ${PC.label}.`,src,note:PC.status==="Approved"?"":"Market assumptions are not yet approved for client use.",
+ if(PC){const ok=PC.ports.filter(p=>p.ok&&(p.i===0||p.i===PC.cmp));if(ok.length>1){const hiR=ok.reduce((a,p)=>p.r>a.r?p:a),loV=ok.reduce((a,p)=>p.v<a.v?p:a);
+  C.push({id:"risk",title:hiR===loV?`${hiR.n} has both the higher expected return (${pc(hiR.r)}) and the lower volatility (${pc(loV.v)})`:`${hiR.n} has the higher expected return (${pc(hiR.r)}); ${loV.n} has the lower volatility (${pc(loV.v)})`,sub:`Expected return after fees against annual volatility, current and recommended allocations. Market assumptions: ${PC.label}.`,src,note:PC.status==="Approved"?"":"Market assumptions are not yet approved for client use.",
    panels:[{k:"scatter",title:"Expected return vs. volatility",pts:ok.map(p=>({n:p.n,x:p.v,y:p.r,col:p.i===0?CC.cur:p.i===PC.cmp?CC.rec:CC.gold,big:p.i===0||p.i===PC.cmp}))}]})}
   const LQ=PC.liq;if(LQ.funds>0){const oc=LQ.opts[PC.cmp],o0=LQ.opts[0],q=d=>{const m=+d.slice(5,7);return`Q${Math.ceil(m/3)} '${d.slice(2,4)}`};
    C.push({id:"liq",title:oc.bpeak>0?`Even on the fund schedule, ${PC.ports[PC.cmp].n}'s liquid assets fall below the ${KM(oc.floor/1000)} floor from ${q(oc.bfirst)}; with slower private-fund cash flows the gap reaches ${KM(oc.peak/1000)}`:oc.peak>0?`Under slower private-fund cash flows, ${PC.ports[PC.cmp].n}'s liquid assets fall below the ${KM(oc.floor/1000)} floor from ${q(oc.first)}, by up to ${KM(oc.peak/1000)}`:`Liquid assets stay above the ${KM(oc.floor/1000)} floor every quarter on ${PC.ports[PC.cmp].n}, even with slower private-fund cash flows`,sub:"Eligible liquid assets by quarter under the fund schedule and the stress case (earlier calls, later and smaller distributions), five years.",src,note:"Private-fund stress settings need model-risk sign-off.",
@@ -1085,7 +1086,7 @@ function renderCharts(M){CCD=ccData(M);const{C,nm}=CCD;C.forEach(c=>c.sw=soWhat(
 async function svgPng(svg,W,H){const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error("A chart could not be drawn as an image."));img.src=url});
  const c=document.createElement("canvas");c.width=W*2;c.height=H*2;const g=c.getContext("2d");g.scale(2,2);g.drawImage(img,0,0,W,H);const b=await new Promise(r=>c.toBlob(r,"image/png"));return new Uint8Array(await b.arrayBuffer())}finally{URL.revokeObjectURL(url)}}
 function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-const fname=s=>String(s).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"client";
+const fname=s=>String(s).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90)||"client";
 const EMU=914400,NSP='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"',XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const GRP='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
 function pptDeck(){const E=v=>Math.round(v*EMU);let sid;
@@ -2284,7 +2285,8 @@ $("v-assume").addEventListener("change",async e=>{const t=e.target,ds=t.dataset;
  if(ds.um!=null&&UP){UP.meta[ds.um]=t.value.trim();renderUp();return}if(ds.ug!=null&&UP){UP.cls[+ds.ug].grp=t.value;UP.cls[+ds.ug].guessed=false;renderUp();return}
  if(t.id==="p-cA"||t.id==="p-cB"){if(t.id==="p-cB")CMPB=t.value;renderCmp();return}});
 
-IAM.prop=k=>{const st=stateFor(k);if(!st)return null;const R=calc(st),sl=SETS[st.cma].sl,N=sl.length,list=[];
+function curFeeFix(st,R){try{if(curFor(st).kind==="hold")return R;const rc=R.ports[st.cmp],p0=R.ports[0];if(!rc||rc.fee==null||p0.r==null)return R;const P=R.ports.slice();P[0]={...p0,fee:rc.fee,net:p0.r-rc.fee,feeAssumed:true};return{...R,ports:P}}catch(e){return R}}
+IAM.prop=k=>{const st=stateFor(k);if(!st)return null;const R=curFeeFix(st,calc(st)),sl=SETS[st.cma].sl,N=sl.length,list=[];
  for(const i of [0,st.cmp]){const p=R.ports[i];if(p.r==null||p.v==null)return{ok:false,why:`${p.n} allocation: ${p.st!=="Ready"?p.st.toLowerCase():"volatility not available"}${i===0&&st.basis==="holdings"?" (enter the client's holdings)":""}.`};
   const w=p.w.slice(0,N),y=p.y!=null?p.y:w.reduce((a,x,j)=>a+x*(sl[j].y!=null?sl[j].y:sl[j].yp!=null?sl[j].yp:((STRESS1[sl[j].id]||[])[1]||0)),0),sh=w.reduce((a,x,j)=>a+x*(sl[j].st!=null?sl[j].st:(STRESS1[sl[j].id]||[0])[0]),0);
   const cw={};w.forEach((x,j)=>{if(!(x>0))return;(st.cma==="fc"?[[sl[j].id,1]]:(WB2FC[sl[j].id]||[[sl[j].id,1]])).forEach(([id,f])=>cw[id]=(cw[id]||0)+x*f)});if(p.w[N]>0)cw.UNC=p.w[N];
@@ -2295,7 +2297,7 @@ IAM.poolMix=(k,pid)=>{const st=stateFor(k);if(!st||!pid)return null;const set=SE
  st.H.rows.filter(h=>h.pool===pid&&typeof h.mv==="number"&&isFinite(h.mv)&&h.mv>0).forEach(h=>{const pp=partsOf(h.sl,sl);tot+=h.mv;if(!pp)un+=h.mv;else pp.forEach(([id,f])=>w[sl.findIndex(s=>s.id===id)]+=h.mv*f);if(typeof h.er==="number"&&isFinite(h.er))fmv+=h.mv*h.er;else fk=false});
  if(tot<=0)return null;const x=w.map(v=>v/tot);let r=0,v2=0,eq=0,fi=0,ds=0,dk=true;x.forEach((a,i)=>{r+=a*sl[i].r;if(sl[i].g==="Public equity")eq+=a;if(sl[i].g==="Fixed income"){fi+=a;if(sl[i].d!=null)ds+=a*sl[i].d;else if(a>0)dk=false}});for(let i=0;i<N;i++)for(let j=0;j<N;j++)v2+=x[i]*x[j]*C[i][j]*sl[i].v*sl[j].v;
  const cs=SETS[st.cma].sl.find(s=>/cash/i.test(s.n));r+=(un/tot)*(cs?cs.r:.03);return{n:"From holdings",r,v:Math.sqrt(Math.max(0,v2)),eq,fi,dur:fi>0&&dk&&ds>0?ds/fi:4,fee:fk?fmv/tot:0,tot:tot/1000,un:un/tot,set:setShort(st.cma)}};
-IAM.propCharts=k=>{const st=stateFor(k);if(!st)return null;const R=calc(st),sl=SETS[st.cma].sl,N=sl.length;
+IAM.propCharts=k=>{const st=stateFor(k);if(!st)return null;const R=curFeeFix(st,calc(st)),sl=SETS[st.cma].sl,N=sl.length;
  return{label:setShort(st.cma),status:setStatus(st.cma),cmp:st.cmp,ports:R.ports.map((p,i)=>({i,n:p.n,r:p.net!=null?p.net:p.r,v:p.v,y:p.y,ok:p.r!=null&&p.v!=null,w:p.w.slice(0,N+1)})),cls:sl.map(s=>({n:s.n,g:s.grp||s.g,r:s.r,v:s.v})),
   liq:{dates:R.priv.dates,funds:st.P.funds.length,opts:R.priv.opts.map(o=>({floor:o.floor,base:o.base.b,stress:o.stress.b,peak:o.stress.peak,first:o.stress.first,bpeak:o.base.peak,bfirst:o.base.first}))},
   hold:{basis:st.basis,tot:R.Hs.tot,rows:st.basis==="holdings"?R.Hs.rows.filter(h=>h.st&&h.st!=="Check holding").map(h=>({id:h.id,desc:h.desc,mv:h.mv,er:h.er,cls:h.st==="Mapped"?clsName(h.sl,sl):"Unclassified",st:h.st})):[]}}};
