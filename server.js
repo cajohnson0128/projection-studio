@@ -20,6 +20,7 @@ const SECURE_COOKIE = process.env.INSECURE_COOKIE !== "1"; // set INSECURE_COOKI
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";       // hosts like Render sit behind a proxy
 const IDLE_MIN = Number(process.env.SESSION_IDLE_MINUTES || 30);
 const MAX_HOURS = Number(process.env.SESSION_MAX_HOURS || 10);
+const SITE_NAME = process.env.SITE_NAME || "Institutional Enterprise Risk & Financial Consulting";
 const MIN_PW = 12;
 const STATE_KEYS = ["iamps", "iamps-intake", "iamps-prop"]; // the Studio's own save slots
 const MAX_STATE = 2 * 1024 * 1024;
@@ -202,11 +203,11 @@ function page(res, title, inner, wide) {
   const nonce = crypto.randomBytes(16).toString("base64");
   baseHeaders(res, nonce);
   send(res, 200, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · IAM Projection Studio</title><style>${CSS}</style></head><body><div class="wrap${wide ? " wide" : ""}"><div class="card">
+<title>${esc(title)} · ${esc(SITE_NAME)}</title><style>${CSS}</style></head><body><div class="wrap${wide ? " wide" : ""}"><div class="card">
 <span class="proto">Prototype, not for client use</span>${inner}</div></div></body></html>`);
 }
 function loginPage(res, msg, username) {
-  page(res, "Sign in", `<h1>IAM Projection Studio</h1><p class="sub">First Citizens Institutional Asset Management</p>
+  page(res, "Sign in", `<h1>${esc(SITE_NAME)}</h1><p class="sub">First Citizens Institutional Asset Management</p>
 ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
 <form method="post" action="/login"><label for="u">Username</label><input id="u" name="username" autocomplete="username" autocapitalize="none" required value="${esc(username)}">
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
@@ -259,13 +260,15 @@ function serveStudio(res, s) {
   const rows = db.prepare("SELECT k,v FROM state WHERE user_id=?").all(s.id);
   const saved = {};
   for (const r of rows) { try { saved[r.k] = open(r.v, `${s.id}:${r.k}`); } catch { /* unreadable row: leave Studio on defaults */ } }
-  const boot = JSON.stringify({ user: s.display, admin: !!s.is_admin, csrf: s.csrf, keys: STATE_KEYS, saved, idleMin: IDLE_MIN })
+  const boot = JSON.stringify({ site: SITE_NAME, user: s.display, admin: !!s.is_admin, csrf: s.csrf, keys: STATE_KEYS, saved, idleMin: IDLE_MIN })
     .replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const nonce = crypto.randomBytes(16).toString("base64");
   const inject = `<script nonce="${nonce}">window.__STUDIO_BOOT__=${boot};\n${SHIM}</script>`;
   // Give the Studio's own script the nonce, and put the sync script ahead of it.
   html = html.replace(/<script>/g, `<script nonce="${nonce}">`);
   html = html.replace(/<head>/i, m => m + inject);
+  // Browser tab shows the site name; the Studio's own header is left as is.
+  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${esc(SITE_NAME)}</title>`);
   baseHeaders(res, nonce);
   send(res, 200, html);
 }
@@ -396,4 +399,4 @@ http.createServer((req, res) => {
     if (!res.headersSent) send(res, err && err.message === "too_large" ? 413 : 500, "Something went wrong.", "text/plain");
     else res.end();
   });
-}).listen(PORT, () => console.log(`IAM Projection Studio website on port ${PORT}. Studio file: ${STUDIO_FILE}`));
+}).listen(PORT, () => console.log(`${SITE_NAME} website on port ${PORT}. Studio file: ${STUDIO_FILE}`));
