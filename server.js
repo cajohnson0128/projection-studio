@@ -152,10 +152,11 @@ function newSession(res, user, ip) {
 function getSession(req) {
   const tok = parseCookies(req)[CK];
   if (!tok) return null;
-  const s = db.prepare(`SELECT s.hash,s.csrf,s.created,s.seen,u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?`).get(sha(tok));
+  const s = db.prepare(`SELECT u.*, s.hash AS hash, s.csrf AS csrf, s.created AS s_created, s.seen AS s_seen FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?`).get(sha(tok));
   if (!s) return null;
   const t = now();
-  if (s.disabled || t - s.seen > IDLE_MIN * 60e3 || t - s.created > MAX_HOURS * 3600e3) {
+  // Session times are aliased: users also has a "created" column, which once overwrote the session's.
+  if (s.disabled || t - s.s_seen > IDLE_MIN * 60e3 || t - s.s_created > MAX_HOURS * 3600e3) {
     db.prepare("DELETE FROM sessions WHERE hash=?").run(s.hash);
     return null;
   }
