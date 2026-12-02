@@ -64,7 +64,6 @@
     var bar = document.createElement("div");
     bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Account");
     bar.style.cssText = "display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end;padding:6px 14px;font:13px/1.3 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#eef1f4;border-bottom:1px solid #d9dee4;color:#1d2733";
-    var site = document.createElement("strong"); site.textContent = B.site; site.style.marginRight = "auto";
     var who = document.createElement("span"); who.textContent = "Signed in as " + B.user;
     statusEl = document.createElement("span"); statusEl.setAttribute("aria-live", "polite"); status("All changes saved");
     var pw = document.createElement("a"); pw.href = "/password"; pw.textContent = "Change password"; pw.style.color = "#0b5a3a";
@@ -77,7 +76,7 @@
       e.preventDefault();
       flush().finally(function () { keys.forEach(function (k) { rawRemove.call(LS, k); }); HTMLFormElement.prototype.submit.call(out); });
     });
-    bar.appendChild(site); bar.appendChild(who); bar.appendChild(statusEl); bar.appendChild(pw);
+    bar.appendChild(who); bar.appendChild(statusEl); bar.appendChild(pw);
     if (B.admin) { var ad = document.createElement("a"); ad.href = "/admin"; ad.textContent = "Manage users"; ad.style.color = "#0b5a3a"; bar.appendChild(ad); }
     bar.appendChild(out);
     document.body.insertBefore(bar, document.body.firstChild);
