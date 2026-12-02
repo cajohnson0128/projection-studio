@@ -105,7 +105,24 @@ function open(buf, aad) {
       .run(u, process.env.ADMIN_DISPLAY || u, hashPw(p), now());
     audit("admin_bootstrap", { who: u });
     console.log(`Created first admin "${u}". They will be asked to choose a new password at first sign-in.`);
+  } else if (process.env.ADMIN_RESET === "1" && u && p) {
+    // Recovery: reset (or recreate) the admin from ADMIN_USERNAME/ADMIN_PASSWORD. Remove ADMIN_RESET afterwards.
+    const prob = pwProblem(p, u);
+    if (prob) { console.error("ADMIN_PASSWORD rejected: " + prob); process.exit(1); }
+    const row = db.prepare("SELECT id FROM users WHERE username=?").get(u);
+    if (row) {
+      db.prepare("UPDATE users SET pw=?, is_admin=1, disabled=0, must_change=1, failed=0, locked_until=0 WHERE id=?").run(hashPw(p), row.id);
+      db.prepare("DELETE FROM sessions WHERE user_id=?").run(row.id);
+    } else {
+      db.prepare("INSERT INTO users(username,display,pw,is_admin,must_change,created) VALUES(?,?,?,1,1,?)")
+        .run(u, process.env.ADMIN_DISPLAY || u, hashPw(p), now());
+    }
+    audit("admin_reset", { who: u, detail: "ADMIN_RESET at startup" });
+    console.warn(`ADMIN_RESET: "${u}" can now sign in with ADMIN_PASSWORD and must choose a new password. Saved work is untouched. Remove ADMIN_RESET now.`);
   }
+  // One line in the Render log that shows whether data survived the last deploy.
+  const first = db.prepare("SELECT MIN(at) t FROM audit").get().t;
+  console.log(`Database ${path.join(DATA_DIR, "studio.db")}: ${db.prepare("SELECT COUNT(*) n FROM users").get().n} user(s), first activity ${first ? new Date(first).toISOString() : "none"}.`);
 })();
 
 // ---------- sessions ----------
