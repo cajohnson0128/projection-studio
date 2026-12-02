@@ -96,7 +96,11 @@ function open(buf, aad) {
 // ---------- first admin from environment ----------
 (function bootstrap() {
   const n = db.prepare("SELECT COUNT(*) n FROM users").get().n;
-  const u = process.env.ADMIN_USERNAME, p = process.env.ADMIN_PASSWORD;
+  const u = (process.env.ADMIN_USERNAME || "").trim(), p = process.env.ADMIN_PASSWORD || "";
+  const resetRaw = Object.keys(process.env).find(k => k.trim().toUpperCase() === "ADMIN_RESET");
+  const wantReset = resetRaw !== undefined && /^\s*(1|true|yes|on)\s*$/i.test(process.env[resetRaw]);
+  if (resetRaw !== undefined && !wantReset) console.warn(`ADMIN_RESET is set to "${process.env[resetRaw]}"; use 1 to reset the admin password.`);
+  if (wantReset && (!u || !p)) console.warn("ADMIN_RESET is on, but ADMIN_USERNAME or ADMIN_PASSWORD is empty, so nothing was reset.");
   if (n === 0) {
     if (!u || !p) { console.warn("No users yet. Set ADMIN_USERNAME and ADMIN_PASSWORD to create the first admin."); return; }
     const prob = pwProblem(p, u);
@@ -105,7 +109,7 @@ function open(buf, aad) {
       .run(u, process.env.ADMIN_DISPLAY || u, hashPw(p), now());
     audit("admin_bootstrap", { who: u });
     console.log(`Created first admin "${u}". They will be asked to choose a new password at first sign-in.`);
-  } else if (process.env.ADMIN_RESET === "1" && u && p) {
+  } else if (wantReset && u && p) {
     // Recovery: reset (or recreate) the admin from ADMIN_USERNAME/ADMIN_PASSWORD. Remove ADMIN_RESET afterwards.
     const prob = pwProblem(p, u);
     if (prob) { console.error("ADMIN_PASSWORD rejected: " + prob); process.exit(1); }
@@ -122,7 +126,7 @@ function open(buf, aad) {
   }
   // One line in the Render log that shows whether data survived the last deploy.
   const first = db.prepare("SELECT MIN(at) t FROM audit").get().t;
-  console.log(`Database ${path.join(DATA_DIR, "studio.db")}: ${db.prepare("SELECT COUNT(*) n FROM users").get().n} user(s), first activity ${first ? new Date(first).toISOString() : "none"}.`);
+  console.log(`Database ${path.join(DATA_DIR, "studio.db")}: ${db.prepare("SELECT COUNT(*) n FROM users").get().n} user(s), first activity ${first ? new Date(first).toISOString() : "none"}. Admin reset ${wantReset && u && p ? "ran" : "off"}.`);
 })();
 
 // ---------- sessions ----------
