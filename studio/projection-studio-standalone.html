@@ -1920,7 +1920,7 @@ function renderQuick(M){const d=M.d,box=$("v-quick");if(!box)return;if(!d.quick)
  if(H&&H.all&&H.all.length){const PI=M.res.map((_,i)=>i).filter(i=>i!==H.cur);$("q-sub").textContent=H.title+". "+(one?`${nm[1]}: ${pc(rec.rn)} expected return after known costs at ${pc(rec.st.v)} volatility.`:`${nm[1]}: ${pc(rec.rn)} expected return after known costs at ${pc(rec.st.v)} volatility, against ${pc(cur.rn)} and ${pc(cur.st.v)} for ${nm[0]}.`);
   const cols=[...(H.cur>=0?[H.cur]:[]),...PI].filter((v,i,a)=>a.indexOf(v)===i);
   $("q-tests").innerHTML=`<thead><tr><th>Test</th>${cols.map(i=>`<th>${esc(M.res[i].p.n)}</th>`).join("")}</tr></thead><tbody>${H.all.map(x=>`<tr><td>${esc(x.T.n)}</td>${cols.map(i=>{const z=x.res[i];return z.na?`<td>n/a</td>`:`<td class="${z.ok?"ok":"bad"}"><b>${z.ok?"Pass":"Fail"}</b>: ${esc(z.txt)}</td>`}).join("")}</tr>`).join("")}</tbody>`;$("q-testw").hidden=false}else{$("q-testw").hidden=true}
- $("q-alerts").innerHTML=$("alerts").innerHTML;$("q-about").textContent=d.about||""}
+ $("q-alerts").innerHTML=FQ?$("alerts").innerHTML.replace(/sends (\S+) (less|more) to operations/g,"pays out $1 $2 from the portfolio"):$("alerts").innerHTML;$("q-about").textContent=d.about||""}
 let QCC=null;
 $("intake").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const a=b.dataset.q;
  if(a==="quick"||a==="full"){IN.path=a;if(a==="quick"&&!IN.q)IN.q=QDEF();isave();renderIntake();return}
