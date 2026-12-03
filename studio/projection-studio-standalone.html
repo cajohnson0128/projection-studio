@@ -125,6 +125,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13p
 @media(prefers-reduced-motion:no-preference){.ln{transition:d .3s}}
 .qpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}.qpick button{display:grid;gap:6px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-left:6px solid var(--cob);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font:15px "Open Sans",sans-serif}.qpick button b{font-size:19px}.qpick button span{color:var(--mute);line-height:1.4}.qpick button:hover,.qpick button:focus-visible{border-color:var(--cob);background:var(--zone)}
 .qform{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:start}.qform fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;display:grid;gap:10px;align-content:start;min-width:0}.qform fieldset.qwide{grid-column:1/-1}.qform label{align-content:start}.qform select{max-width:100%}.qform legend{font-weight:700;padding:0 4px}.qform small{display:block;font-weight:400}.qmix{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}#q-tab td+td,#q-tab th+th{text-align:right}#q-scn{display:flex;flex-wrap:wrap;max-width:none;flex:1}#q-scn button{flex:1 1 140px}
+body.newc nav.tabs[data-m="fin"] a:not([href="#intake"]):not([href="#clients"]){display:none}
+body.newc #client{font-style:italic}
 </style>
 <style>/*design-system*/
 /* links: brand ink with a gold underline, never browser blue */
@@ -155,13 +157,16 @@ svg text[fill="#8A97A3"],svg text[fill="#8a97a3"]{fill:#5F6B76}
   <h1><span class="brand">First Citizens Wealth · Institutional Asset Management</span><span class="pname">Institutional Enterprise Risk &amp; Financial Consulting</span></h1>
   <div class="who">
     <label for="module">Module</label>
-    <select id="module"><option value="fin">Financial forecast</option><option value="prop">Portfolio proposal</option><option value="pen">Pension review</option></select>
+    <select id="module"><option value="fin">Financial forecast</option><option value="prop">Portfolio proposal</option><option value="pen">Pension review</option><option value="ins">Insurance and captive review</option></select>
     <span><label for="client">Client</label> <select id="client"><option value="">No clients yet</option></select></span>
     <span class="proto">Prototype, not for client use</span>
   </div>
 </header>
 <nav class="tabs" data-m="fin" aria-label="Financial forecast steps">
   <a href="#clients">Clients</a><a href="#intake">New client</a><a href="#quick" id="q-nav" hidden>Quick review</a><a href="#decide">1 Decision view</a><a href="#charts">2 Client charts</a><a href="#inputs">3 Client financials</a><a href="#trends">4 Trends and growth</a><a href="#statements">5 Statements</a><a href="#metrics">6 Key metrics</a><a href="#debt" data-detail>7 Debt and covenants</a><a href="#sens">8 Sensitivity</a><a href="#portfolios">9 Portfolios</a><a href="#tiers">10 Liquidity tiers</a><a href="#assump">10 Assumptions</a><a href="#summary">11 Client summary</a>
+</nav>
+<nav class="tabs" data-m="ins" aria-label="Insurance review steps" hidden>
+  <a href="#i-decide">1 Decision view</a><a href="#i-inputs">2 Company inputs</a><a href="#i-alloc">3 Portfolios and claims payout</a><a href="#i-shock">4 Claims and market shocks</a>
 </nav>
 <nav class="tabs" data-m="pen" aria-label="Pension review steps" hidden>
   <a href="#n-decide">1 Decision view</a><a href="#n-inputs">2 Plan inputs</a><a href="#n-alloc">3 Portfolios and glide path</a><a href="#n-risk">4 Rates, surplus risk and shocks</a>
@@ -353,6 +358,23 @@ svg text[fill="#8A97A3"],svg text[fill="#8a97a3"]{fill:#5F6B76}
   <div id="pen-risk"></div>
 </section>
 
+<section id="v-i-decide" class="view">
+  <div class="finding"><p class="lock">Insurance and captive review</p><h2 class="ins-name">Insurance and captive review</h2><p>Surplus, liquidity and capital tests for the current portfolio and the alternatives.</p></div>
+  <div id="ins-decide"></div>
+</section>
+<section id="v-i-inputs" class="view">
+  <div class="finding"><p class="lock">Insurance and captive review</p><h2 class="ins-name">Insurance and captive review</h2><p>The company as its statutory statements report it.</p></div>
+  <div id="ins-inputs"></div>
+</section>
+<section id="v-i-alloc" class="view">
+  <div class="finding"><p class="lock">Insurance and captive review</p><h2 class="ins-name">Insurance and captive review</h2><p>Current and recommended portfolios against the claims they pay.</p></div>
+  <div id="ins-alloc"></div>
+</section>
+<section id="v-i-shock" class="view">
+  <div class="finding"><p class="lock">Insurance and captive review</p><h2 class="ins-name">Insurance and captive review</h2><p>Bad loss years, reserve strengthening, large claims and market falls, alone and together.</p></div>
+  <div id="ins-shock"></div>
+</section>
+
 <section id="v-summary" class="view">
   <div class="summary panel">
     <h2 id="sh"></h2>
@@ -486,7 +508,7 @@ svg text[fill="#8A97A3"],svg text[fill="#8a97a3"]{fill:#5F6B76}
   </div>
 </section>
 </main>
-<footer>Prototype, not for client use. Client figures are what the team enters. Market assumptions are illustrative or pending Portfolio Strategy confirmation; the recommended allocations are the toolkit's example models. Year 1 market shocks, income proxies and fees are model estimates that need model-risk review.</footer>
+<footer>Prototype, not for client use. Client figures are what the team enters. Market assumptions are illustrative or pending Portfolio Strategy confirmation; the recommended allocation comes from the portfolio proposal (First Citizens model portfolios) where it is linked, otherwise from the toolkit's example models. Year 1 market shocks, income proxies and fees are model estimates that need model-risk review.</footer>
 <script>
 // Money inputs: thousands separators as you type, accounting-style negatives "(1,234)" when not editing, right-aligned.
 // Every handler keeps reading plain numbers: the value getter returns "-1234.5" for money inputs; only the display carries commas.
@@ -809,7 +831,7 @@ function render(){
  if((M.lin||[]).length)al.push(["",`Grants received from ${M.lin.map(x=>x.n).join(" and ")}: ${K(M.ops[0].lin||0)} in ${Y0}, counted in contributions.`]);
  if(!al.some(a=>a[0]==="bad"))al.unshift(["ok","No guardrail breaches in this scenario."]);
  $("alerts").innerHTML=al.map(a=>`<li class="${a[0]}">${esc(a[1])}</li>`).join("");
- renderInputs();renderTrends(M);renderDrivers(M);renderStatements(M);renderMetrics(M);renderDebt(M);renderSens(M);renderPorts(M);renderPools(M);try{renderTiers(M)}catch(e){console.error("tiers",e)}renderPolicy(M);renderPeers(M);renderAssump(M);renderSummary(M,cn);renderVersions();if(location.hash==="#clients"){DBC=null;renderDB()}$("ver-where").textContent=SAVEWHERE();$("cl-rm").value=M.d.rm||"";$("cl-tags").value=M.d.tags||"";{const R=M.res[Math.min(1,M.res.length-1)],v=R.rows.map(x=>x.spend).filter(x=>isFinite(x)&&x>0);(IAM.lastDraw||(IAM.lastDraw={}))[S.client]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}if(location.hash==="#charts")renderCharts(M);$("q-nav").hidden=!M.d.quick;if(location.hash==="#quick")renderQuick(M);save();IAM.propClient&&IAM.propClient(S.client)}
+ renderInputs();renderTrends(M);renderDrivers(M);renderStatements(M);renderMetrics(M);renderDebt(M);renderSens(M);renderPorts(M);renderPools(M);try{renderTiers(M)}catch(e){console.error("tiers",e)}renderPolicy(M);renderPeers(M);renderAssump(M);renderSummary(M,cn);renderVersions();if(location.hash==="#clients"){DBC=null;renderDB()}$("ver-where").textContent=SAVEWHERE();$("cl-rm").value=M.d.rm||"";$("cl-tags").value=M.d.tags||"";{const R=M.res[Math.min(1,M.res.length-1)],v=R.rows.map(x=>x.spend).filter(x=>isFinite(x)&&x>0);(IAM.lastDraw||(IAM.lastDraw={}))[S.client]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null}ncMode();if(location.hash==="#charts")renderCharts(M);$("q-nav").hidden=!M.d.quick;if(location.hash==="#quick")renderQuick(M);save();IAM.propClient&&IAM.propClient(S.client)}
 
 function growthLabel(d){const n=Math.min(S.win,d.core.length),pj=d.proj&&Object.values(d.proj).some(a=>a&&a.some(v=>v!=null&&v!==""));return (S.basis==="trend"?`the client's ${n}-year trend`:"the workbook's flat rates")+(pj?" with the client's own projections":"")}
 const TLINES=[["rev","Total operating revenue"],["core","Core revenue"],["gifts","Gifts and contributions"],["other","Other operating revenue"],["cost","Total operating costs"],["direct","Direct / program costs"],["admin","Admin / other costs"],["margin","Operating margin"],["port","Investments at fair value"],["res","Operating reserves"],["cash","Cash and equivalents"],["debt","Debt (notes, bonds, loans)"],["na","Net assets / equity"]];
@@ -1700,6 +1722,7 @@ async function buildDeck(){const D2=ccData(model()),{C,M,PS,nm,xs,ys,cn,band,min
   tslide(`Over 30 years in the model, ${L.map(x=>x.n+" keeps about "+pc(at(x.e,30),0)).join(" and ")} of today\u2019s value after payout${at(best.e,30)<1?"; neither fully keeps pace":""}`,`Long-run purchasing power after payout, fees${pf?" and excise tax":""}, in today’s dollars (2.5% inflation). Severe markets: 1 year in 20, every year.`,[4.2,...L.flatMap(()=>[1.9,1.9]).map(w=>w*Math.min(1,7.6/(L.length*3.8)))],[["",...L.flatMap(x=>[x.n+": expected",x.n+": severe markets"])],...[10,20,30].map(t=>[`After ${t} years`,...L.flatMap(x=>[pc(at(x.e,t),0),pc(at(x.w,t),0)])]),["Value after 30 years, today’s dollars",...L.flatMap(x=>[KX(x.e.out[29]),KX(x.w.out[29])])]],"Share of today’s portfolio value kept in real terms. A foundation that keeps 100% or more preserves its purchasing power.")}}
  TAG="tiers";try{if((M.d.pools||[]).some(q=>+q.bal>0))tierSlides(M,tslide)}catch(e){console.error("tiers deck",e)}
  TAG="pen";try{IAM.penSlides&&IAM.penSlides(S.client,tslide)}catch(e){console.error("pension deck",e)}
+ TAG="ins";try{IAM.insSlides&&IAM.insSlides(S.client,tslide)}catch(e){console.error("insurance deck",e)}
  TAG="rating";{const Q=rrRows(M);if(Q.rows.length){const f=(m,v)=>v==null||!isFinite(v)?"–":mfmt(m.f,v)+(m.f==="d"?" days":""),rn=Q.nm[Q.ri],doe=Q.rows.find(x=>x.m.id==="rr_doe"&&x.fr!=null),hd=["Ratio",`FY${Q.ya} actual`,`FY${Q.y1} ${rn}`,...(Q.two?[`FY${Q.yN} ${Q.nm[0]}`]:[]),`FY${Q.yN} ${rn}`,...(Q.SH?[`FY${Q.yN} ${rn}, ${Q.SH.n.toLowerCase()}`]:[])];
   const w0=Q.two?3.9:4.6,wc=(12.2-w0)/(hd.length-1);
   tslide(doe?`${rn}: Department of Education composite score ${doe.fr.toFixed(1)} in FY${Q.yN}, ${doe.fr>=1.5?"meeting":doe.fr>=1?"in the zone below":"below"} the 1.5 standard`:`Rating-agency-style ratios: FY${Q.ya} actual and the forecast to FY${Q.yN}`,`Our calculation from ${d.name}’s figures, using the ratio names and definitions in public rating-agency methodologies, simplified. Not an agency rating.`,[w0,...hd.slice(1).map(()=>wc)],[hd,...Q.rows.map(x=>[x.m.short,f(x.m,x.a),f(x.m,x.f1),...(Q.two?[f(x.m,x.fc)]:[]),f(x.m,x.fr),...(Q.SH?[f(x.m,x.fs)]:[])])],"No agency medians are built in; the agencies publish them to subscribers. Licensed medians can be entered as peer benchmarks with their source and date. Definitions are in the Excel export (Rating ratios sheet).")}}
@@ -1709,7 +1732,7 @@ async function buildDeck(){const D2=ccData(model()),{C,M,PS,nm,xs,ys,cn,band,min
   TAG="next";B.reset();slides.push({x:chrome(0,"Next steps",null)+B.box(.55,2.15,SW-1.1,4.2,DW.next.map((t,i)=>B.para(t,{sz:16,bul:1,sp:i?10:0})).join(""))});
 TAG="disc";B.reset();{const asof=M.linked&&M.pasof?new Date(M.pasof+"T12:00:00Z").toLocaleDateString("en-US",{day:"numeric",month:"long",year:"numeric"}):"the date shown on the Assumptions slide",T=[`This presentation contains hypothetical performance: projected portfolio values, ranges of outcomes${DECKQ?"":", Monte Carlo simulations"} and stress tests. These figures come from a model. They are not the results of any actual account and do not reflect actual trading. They are intended for institutional investors able to evaluate them, and relate to the financial situation and objectives described here.`,`Key assumptions: expected returns, volatilities and correlations from First Citizens capital market assumptions as of ${asof}. The forecast range treats yearly returns as normally distributed${DECKQ?"":"; the Monte Carlo simulation uses lognormal returns, independent from year to year"}. The client's spending rule, cash policy and growth rates are as shown in this presentation.`,`Limitations: the model does not capture all market conditions, taxes, trading costs or changes in the client's circumstances. Markets can move beyond the ranges shown, and past market relationships used in stress tests may not hold.`,`Fees: expected returns are shown after fund expenses and any advisory fee entered; unless an advisory fee is shown, they exclude it, and it would reduce returns. The FCB strategies are managed by First Citizens, an affiliate, with no separate strategy fee; First Citizens is paid through its advisory relationship and may have a conflict of interest in recommending its own strategies.`,`Investments are not FDIC insured, not bank guaranteed and may lose value. This material is not tax, legal or accounting advice.`];slides.push({x:chrome(0,"Important information","Draft disclosure language for Compliance review. Not approved for client use.")+B.box(.55,2.1,SW-1.1,4.7,T.map(t=>B.para(t,{sz:11,sp:6})).join(""))})}
   TAG="appx";B.reset();slides.push({x:B.rect(0,0,SW,SH,"153145")+B.box(.9,2.6,SW-1.8,1.2,B.para("Appendix",{sz:36,b:1,c:"FFFFFF"}),{anchor:"b"})+B.box(.9,3.9,SW-1.8,.8,B.para("Holdings, portfolio detail and assumptions",{sz:18,c:"F8DF8E"}))+B.box(SW-1.4,SH-.42,.85,.28,B.para("§PG§",{sz:9,c:"DDE4EA",al:"r"}),{anchor:"ctr"})})}
- {const ORD=["title","sum","htests","hev","moves","kf","fdn","fdnpp","alloc","risk","cmpx","range","mc","cmp","pools","tiers","rely","pen","shock","stress","trig","score","rating","goals","ips","avf","liq","next","appx","hold","mixc","mixr","ka","notes","disc"],ix=t=>{const k=ORD.indexOf(t);return k<0?ORD.indexOf("next")-.5:k};
+ {const ORD=["title","sum","htests","hev","moves","kf","fdn","fdnpp","alloc","risk","cmpx","range","mc","cmp","pools","tiers","rely","pen","ins","shock","stress","trig","score","rating","goals","ips","avf","liq","next","appx","hold","mixc","mixr","ka","notes","disc"],ix=t=>{const k=ORD.indexOf(t);return k<0?ORD.indexOf("next")-.5:k};
   const sorted=slides.map((s,i)=>[s,i]).sort((a,b)=>ix(a[0].tag)-ix(b[0].tag)||a[1]-b[1]).map(x=>x[0]);(DECKQ?sorted.splice(0,sorted.length,...sorted.filter(x=>QDECK.includes(x.tag))):0);sorted.forEach((s,i)=>{s.x=s.x.split("§PG§").join(String(i+1))});
   return pptPack(sorted,media,d.name+(DECKQ?": quick review":": financial projection and portfolio review"))}}
 function pptPack(slides,media,title){let NCH=0;const CH=[];slides.forEach(s=>(s.charts||[]).forEach(c=>{c.n=++NCH;CH.push(c)}));
@@ -1795,6 +1818,7 @@ function buildTables(){const D2=ccData(model()),{M,PS,nm,xs,ys,cn,band,sh,src}=D
  if(opt(d,"avf")&&d.baseline){const R=avfRows(d),av=[...head(`Actual vs. forecast (baseline ${d.baseline.at})`),H(["Line",...R.flatMap(x=>[`FY${x.yr} forecast`,`FY${x.yr} actual`,"Variance"])])];[["Operating revenue","rev"],["Operating costs","cost"],["Operating reserves","res"],["Investment portfolio","port"]].forEach(([n,k])=>av.push([n,...R.flatMap(x=>[N(x[k]),N(x.act[k]),x.act[k]==null?"":N(x.act[k]-x[k])])]));sheets.push({name:"Actual vs forecast",cols:[26,...R.flatMap(()=>[14,14,12])],rows:av})}
  try{sheets.push(tierSheet(M,head,H,N,P2))}catch(e){console.error("tiers sheet",e)}
  try{IAM.penSheets&&sheets.push(...IAM.penSheets(S.client))}catch(e){console.error("pension sheet",e)}
+ try{IAM.insSheets&&sheets.push(...IAM.insSheets(S.client))}catch(e){console.error("insurance sheet",e)}
  // Assumptions register
  {const A=assumptions(M),as=[...head("Assumptions register"),H(["Area","Assumption","Value","Source","As of","Sign-off needed"]),...A.map(a=>[a[0],a[1],a[2],a[3],a[4],a[5]?"Yes":""])];sheets.splice(1,0,{name:"Assumptions",cols:[14,44,30,44,18,14],rows:as})}
  if(M.linked&&IAM.mixBook&&IAM.propMix){const MX=IAM.propMix(S.client);if(MX&&MX.ok)sheets.push(...IAM.mixBook(S.client,d.name))}
@@ -2108,7 +2132,11 @@ $("intake").addEventListener("change",e=>{if(IN.step!==0||!["i-type","i-kind"].i
 $("intake").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input")){e.preventDefault();const n=document.querySelector('#intake [data-i="next"]');if(n)n.click()}});
 
 load();
-$("client").addEventListener("change",e=>{if(e.target.value==="__new"){e.target.value=S.client||"";location.hash="intake";return}if(!e.target.value)return;S.client=e.target.value;S.capex=null;render()});
+$("client").addEventListener("change",e=>{if(e.target.value==="__intake")return;if(e.target.value==="__new"){e.target.value=S.client||"";location.hash="intake";return}if(!e.target.value)return;S.client=e.target.value;S.capex=null;if(location.hash==="#intake")location.hash="decide";render()});
+// New client is its own screen: the header shows "New client", the open client's steps are hidden until the new client is created or another is picked
+function ncMode(){const nv=document.querySelector('nav.tabs[data-m="fin"]'),on=location.hash==="#intake"&&!!nv&&!nv.hidden,c=$("client");if(!c)return;document.body.classList.toggle("newc",on);let o=c.querySelector('option[value="__intake"]');
+ if(on){if(!o){o=document.createElement("option");o.value="__intake";o.textContent="New client (not yet saved)";c.insertBefore(o,c.firstChild)}c.value="__intake"}else if(o){o.remove();if(S.client&&c.value!==S.client)c.value=S.client}}
+window.addEventListener("hashchange",ncMode);
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.case=b.dataset.c;S.share=null;render()}});
 $("floor").addEventListener("input",e=>{S.floor=+e.target.value;const d=D[S.client];if(d)d.guard={...GUARD(d),days:S.floor};render()});
 $("capex").addEventListener("input",e=>{S.capex=+e.target.value;render()});
@@ -3267,20 +3295,219 @@ IAM.penContrib=(d,o)=>{let p=d&&d.pen;if(!p||p.link===false||!(+p.A>0&&+p.L>0))r
  return out};
 IAM.penSheets=k=>{const d=IAM.info(k),p=d&&d.pen;if(!p||!(+p.A>0&&+p.L>0))return[];const R=penCalc(p);return R?penSheets(R,d.name):[]};
 let PRC=null;IAM.penResult=d=>{const p=d&&d.pen;if(!p||!(+p.A>0&&+p.L>0))return null;const key=JSON.stringify(p);if(PRC&&PRC.key===key)return PRC.R;const R=penCalc(p);PRC={key,R};return R};
-IAM.penRender=render;
+IAM.penRender=render;IAM.penCore={cma,rng,Z,dot,quad};
 window.addEventListener("hashchange",render);document.addEventListener("change",e=>{if(e.target&&e.target.id==="client")setTimeout(render,0)});setTimeout(render,0);
 })();
 /*END PENSION*/
 
-function route(){window.renum();let v=(location.hash||"#decide").slice(1);if(!FIN.includes(v)&&!PROP.includes(v)&&!(window.PENV||[]).includes(v))v="decide";if(v==="p-check"&&!document.getElementById("p-v-check"))v="p-decide";const dl=document.querySelector('nav a[href="#'+v+'"]');if(dl&&dl.hasAttribute("data-detail")&&IAM.detail&&!IAM.detail()){location.hash="decide";v="decide"}
- if(v!=="intake"&&!IAM.has()){if(location.hash!=="#intake")location.hash="intake";v="intake"}const mod=v.startsWith("n-")?"pen":v.startsWith("p-")?"prop":"fin";
+/*INSURANCE*/
+/*INSURANCE: Insurance and captive review (thread "Add insurance and captive clients", 3 Dec 2026).
+  Andy 3 Dec 2026: "should we expand the tool to be able to be used for insurance and captive insurance companies?" ... "yes we serve both already".
+  Property & casualty and short-duration health/benefits business: statutory-style balance sheet, premiums, losses and loss-adjustment
+  expense, reserves paid out on a payout pattern, surplus, premium and reserve leverage, liquidity against claims, duration match,
+  dividends to the parent, risk-based capital (when the company files it), claims shocks with market shocks, and 2,000 market-and-loss paths.
+  Life and annuity business is not covered (needs a different engine). Uses the FCB 9/30/26 CMA classes through the pension module's helpers (IAM.penCore).*/
+(()=>{
+const $i=id=>document.getElementById(id),esci=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PCT=(v,d=1)=>v==null||!isFinite(v)?"–":(v*100).toFixed(d)+"%",MM=v=>v==null||!isFinite(v)?"–":(v<0?"−":"")+"$"+(Math.abs(v)/1000).toFixed(Math.abs(v)>=100000?0:1)+"M",XX=v=>v==null||!isFinite(v)?"–":v.toFixed(2)+"x";
+window.INSV=["i-decide","i-inputs","i-alloc","i-shock"];
+// Building blocks (provider setting): fixed mixes of FCB CMA classes. st=1: carried at amortized cost in statutory accounts (investment-grade bonds).
+const ISLV=[{k:"cash",n:"Cash and money market",mix:{"FC-CASH":1},liq:2,st:1},
+ {k:"short",n:"Short Treasuries and agencies (stand-in)",base:"FC-GOV",dur:2,liq:2,st:1},
+ {k:"core",n:"Core bonds (government and investment-grade)",mix:{"FC-GOV":.5,"FC-CRD":.5},liq:1,st:1},
+ {k:"muni",n:"Municipal bonds",mix:{"FC-MUN":1},liq:1,st:1},
+ {k:"crd",n:"Investment-grade corporate bonds",mix:{"FC-CRD":1},liq:1,st:1},
+ {k:"hy",n:"High yield bonds and bank loans",mix:{"FC-GHY":.5,"FC-LL":.5},liq:1,hy:1},
+ {k:"eq",n:"Public equities",mix:{"FC-LCG":.2,"FC-LCV":.2,"FC-MCG":.05,"FC-MCV":.05,"FC-SCG":.025,"FC-SCV":.025,"FC-IDE":.25,"FC-EME":.1,"FC-XSC":.1},liq:1,eqy:1},
+ {k:"alt",n:"Real assets and alternatives",mix:{"FC-USRE":.3,"FC-INF":.3,"FC-DALT":.4},liq:0,alt:1}];
+const IDUR={"FC-GOV":6,"FC-CRD":7,"FC-MUN":6,"FC-GHY":4,"FC-LL":.25,"FC-CASH":.25};// effective durations assumed (provider setting)
+// Calendar-year returns by building block (illustrative, from index returns: 2008 MSCI ACWI −42%, Bloomberg US Treasury +13.7%, US Corporate −4.9%, Municipal −2.5%, High Yield −26.2%;
+// 2022 ACWI −18.4%, Treasury −12.5%, Corporate −15.8%, Municipal −8.5%, High Yield −11.2%, 1–3 yr Treasury −3.8%). Alternatives are a team estimate.
+const MKT={g08:{n:"2008-style market crisis",r:{cash:.02,short:.065,core:.044,muni:-.025,crd:-.049,hy:-.27,eq:-.42,alt:-.20}},
+ r22:{n:"2022-style rate rise",r:{cash:.015,short:-.038,core:-.142,muni:-.085,crd:-.158,hy:-.06,eq:-.18,alt:-.08}}};
+// Payout patterns: share of a year's losses paid in that year, the next, and so on. Illustrative; replace with the actuary's pattern.
+const PATS={hl:{n:"Very short-tail (medical stop-loss, health benefits)",p:[.75,.25]},pr:{n:"Short-tail (property, physical damage)",p:[.6,.3,.07,.03]},
+ gl:{n:"Medium-tail (general and auto liability)",p:[.2,.25,.2,.15,.1,.05,.05]},lt:{n:"Long-tail (medical professional liability, workers’ compensation)",p:[.05,.12,.18,.18,.15,.12,.08,.06,.04,.02]}};
+const TYPES={sp:"Single-parent (pure) captive",grp:"Group or association captive, or risk retention group",pc:"Commercial property and casualty insurer",hl:"Health or employee-benefits insurer or captive (short-duration)"};
+const IEX={name:"Example hospital captive (fictional)",type:"sp",dom:"",asof:"2025-12-31",A:52000,LB:8000,lbr:.045,R:41000,UPR:0,OL:1500,npw:18000,g:.03,lr:.76,er:.14,cv:.30,pat:"lt",ret:2000,big:5000,agg:1.25,dev:.10,tax:.21,t831:false,div:1500,divrule:"naic",minS:2500,psmax:3,acl:null,rbcT:3,dtol:1.5,pmax:.05,mk:"g08",dr:.04,hz:5,limEq:.25,limHy:.10,limAlt:null,limLB:.15,
+ ports:[{n:"Current",w:{cash:.15,short:.10,core:.45,muni:0,crd:.10,hy:0,eq:.20,alt:0}},{n:"Recommended",w:{cash:.05,short:.30,core:.20,muni:.10,crd:.15,hy:.05,eq:.15,alt:0}},{n:"Higher growth",w:{cash:.05,short:.10,core:.25,muni:0,crd:.15,hy:.05,eq:.30,alt:.10}}]};
+const C=()=>IAM.penCore||null;
+function cmaI(){const c=C();return c?c.cma():null}
+function slvVec(M,s){const a=Array(M.n).fill(0);let c=0,dur=s.dur;if(s.base){const i=M.ix[s.base],k=s.dur/IDUR[s.base];a[i]=k;c=M.mu[i]*(1-k)}else{Object.entries(s.mix).forEach(([id,w])=>{if(M.ix[id]!=null)a[M.ix[id]]+=w});if(dur==null)dur=Object.entries(s.mix).reduce((t,[id,w])=>t+w*(IDUR[id]||0),0)}
+ return{a,c,dur,mu:a.reduce((t,x,i)=>t+x*M.mu[i],0)+c}}
+function portI(M,w){const a=Array(M.n).fill(0);let c=0,dur=0,tw=0,liq=0,cs=0,eq=0,hy=0,al=0,st=0;const sm={};ISLV.forEach(s=>{const x=+w[s.k]||0;const v=slvVec(M,s);sm[s.k]=v.mu;if(!x)return;v.a.forEach((y,i)=>a[i]+=x*y);c+=x*v.c;dur+=x*v.dur;tw+=x;
+  if(s.liq)liq+=x;if(s.liq===2)cs+=x;if(s.eqy)eq+=x;if(s.hy)hy+=x;if(s.alt)al+=x;if(s.st)st+=x});return{a,c,dur,tw,liq,cs,eq,hy,al,st,sm}}
+function lnq(m,cv,z){const s2=Math.log(1+cv*cv);return m*Math.exp(Math.sqrt(s2)*z-s2/2)}
+function patOf(p){let a=Array.isArray(p.patc)&&p.patc.length?p.patc:(PATS[p.pat]||PATS.gl).p;const t=a.reduce((x,y)=>x+(+y||0),0)||1;return a.map(x=>(+x||0)/t)}
+// Opening reserves of a steady book pay out in proportion to the pattern's tail sums.
+function runoff(pat){const r=[];for(let t=1;t<pat.length;t++)r.push(pat.slice(t).reduce((x,y)=>x+y,0));const s=r.reduce((x,y)=>x+y,0)||1;return r.length?r.map(x=>x/s):[1]}
+function ldur(run,y){let pv=0,tw=0;run.forEach((w,t)=>{const tt=t+.5,v=Math.pow(1+y,-tt);pv+=w*v;tw+=w*v*tt});return pv>0?tw/pv/(1+y):0}
+// One path. o.ret(t)->{r,ru} portfolio return and its unrealized (amortized-cost) part; o.lr(t) loss ratio; o.dev, o.big, o.prem, o.lbw year-1 shocks.
+function sim(p,X,P,o){const T=X.T,pat=X.pat,run=X.run,npw0=+p.npw||0,u=npw0>0?(+p.UPR||0)/npw0:0,tx=+p.tax||0,psm=+p.psmax||3,minS=+p.minS||0,er=+p.er||0;
+ let A=+p.A||0,R=+p.R||0,U=+p.UPR||0,LB=+p.LB||0,OL=+p.OL||0,Ub=0,nol=0;const th=[X.tp,X.tp],mx=(+P.w.muni||0)*(P.sm.muni||0)*.75;const R0=(+p.R||0)*(1+(o.dev||0)),IL=[],out={S:[],Sst:[],ps:[],R:[],A:[],div:[],ni:[],call:[],paid:[],npw:[],liq:[],uw:[],inv:[],cr:[]};
+ for(let t=0;t<T;t++){const npw=npw0*Math.pow(1+(+p.g||0),t+1)*(1+(o.prem||0)),Un=u*npw,nep=npw-(Un-U);U=Un;
+  let lr=o.lr(t);if(+p.agg>0)lr=Math.min(lr,+p.agg);let il=nep*lr;if(t===0&&o.big)il+=o.big;IL.push(il);const devI=t===0?(+p.R||0)*(o.dev||0):0;
+  let paid=R0*(run[t]||0);for(let a=0;a<=t;a++)paid+=IL[a]*(pat[t-a]||0);const ex=er*npw,cf=npw-paid-ex;
+  R=Math.max(0,R+il+devI-paid);const{r,ru}=o.ret(t),inv=A*r+cf*r/2,lbi=LB*(+p.lbr||0),lbl=t===0&&o.lbw?LB*o.lbw:0;LB-=lbl;
+  const uw=nep-il-devI-ex,pre=uw+inv+lbi-lbl;let tb=(p.t831?inv+lbi:pre)-mx*A,tax;
+  // P&C losses: 2-year carryback against tax paid (from the older year first), then carried forward (IRC 172(b)(1)(C)); muni interest 75% exempt after proration (IRC 832(b)(5))
+  if(tb<0){let rf=Math.min(-tb*tx,th[0]+th[1]);const a0=Math.min(rf,th[0]);th[0]-=a0;th[1]-=rf-a0;nol+=-tb-(tx>0?rf/tx:0);tax=-rf;th.shift();th.push(0)}else{const u=Math.min(nol,tb);nol-=u;tax=(tb-u)*tx;th.shift();th.push(tax)}
+  const ni=pre-tax;
+  Ub=Ub*(1-1/Math.max(1,P.dur||1))+ru*A;const Ap=A+cf+inv+lbi-tax,Sp2=Ap+LB-R-U-OL-Ub,floor=Math.max(minS,npw/psm),dv=+p.div||0,dp=dv>0&&Sp2-dv>=floor?dv:0;
+  A=Ap-dp;const S=A+LB-R-U-OL,Ss=S-Ub;
+  out.S.push(S);out.Sst.push(Ss);out.ps.push(Ss>0?npw/Ss:Infinity);out.R.push(R);out.A.push(A);out.div.push(dp);out.ni.push(ni);out.call.push(Math.max(0,floor-Ss));out.paid.push(paid);out.npw.push(npw);out.uw.push(uw);out.inv.push(inv);
+  out.liq.push((R+U+OL)/Math.max(1,A*P.liq));out.cr.push(nep>0?(il+devI+ex)/nep:0);}
+ return out}
+function insCalc(p){const M=cmaI();if(!M)return null;const T=Math.max(3,Math.min(10,+p.hz||5)),NP=2000,y0=+String(p.asof||"").slice(0,4)||new Date().getFullYear();
+ const pat=patOf(p),run=runoff(pat),A0=+p.A||0,LB=+p.LB||0,R0=+p.R||0,U0=+p.UPR||0,OL=+p.OL||0,S0=A0+LB-R0-U0-OL,npw=+p.npw||0,lr=+p.lr||0,cv=+p.cv||0,psm=+p.psmax||3,minS=+p.minS||0;
+ const LD=ldur(run,+p.dr||.04),lr95=lnq(lr,cv,1.645),bigN=Math.min(+p.big||0,+p.ret>0?+p.ret:Infinity),dev=p.dev==null?.10:+p.dev;
+ const tp=+p.taxPrior>0?+p.taxPrior:Math.max(0,((p.t831?0:npw*(1-lr-(+p.er||0)))+A0*.04+LB*(+p.lbr||0))*(+p.tax||0)),X={T,pat,run,S0,tp};
+ const PS=(p.ports||[]).map((q,pi)=>{const w=q.w||{},v=portI(M,w),c=C(),mu=c.dot(v.a,M.mu)+v.c,sd=Math.sqrt(c.quad(M,v.a)),geo=mu-sd*sd/2;return{n:q.n||("Portfolio "+(pi+1)),w,...v,mu,sd,geo}});
+ const base=P=>sim(p,X,P,{ret:()=>({r:P.geo,ru:0}),lr:()=>lr});
+ const mret=(P,k)=>{const m=MKT[k].r;let r=0,ru=0;ISLV.forEach(s=>{const x=+P.w[s.k]||0;r+=x*m[s.k];if(s.st)ru+=x*(m[s.k]-P.sm[s.k])});return{r,ru}};
+ const SC=[{k:"loss",n:"Bad loss year (1 in 20)",h:`Loss ratio ${PCT(lr95,0)} instead of ${PCT(lr,0)}${+p.agg>0?`, capped at the aggregate stop-loss (${PCT(+p.agg,0)})`:""}.`,o:{lr:t=>t?lr:lr95}},
+  {k:"dev",n:`Reserves strengthened ${PCT(dev,0)}`,h:`Opening reserves of ${MM(R0)} raised by ${MM(R0*dev)} in Year 1.`,o:{dev}},
+  {k:"big",n:"Large single claim",h:`A ${MM(+p.big||0)} claim; ${MM(bigN)} stays with the company${+p.ret>0?` after its ${MM(+p.ret)} retention`:""}.`,o:{big:bigN},skip:!(bigN>0)},
+  {k:"g08",n:MKT.g08.n,h:"Year-1 returns close to 2008 by building block.",o:{mk:"g08"}},{k:"r22",n:MKT.r22.n,h:"Year-1 returns close to 2022 by building block; bond losses are unrealized.",o:{mk:"r22"}},
+  {k:"par",n:"Parent under strain",h:`Premium from the parent falls 25%${LB>0?" and half the loan-back is written off":""} (illustrative).`,o:{prem:-.25,lbw:LB>0?.5:0},skip:!(p.type==="sp"||p.type==="grp"||LB>0)},
+  {k:"all",n:"All at once",h:`Bad loss year, reserve strengthening${bigN>0?", the large claim":""} and a ${MKT[p.mk||"g08"].n.toLowerCase()}, in the same year.`,o:{lr:t=>t?lr:lr95,dev,big:bigN,mk:p.mk||"g08"}}].filter(s=>!s.skip);
+ const runS=(P,o)=>sim(p,X,P,{ret:t=>t===0&&o.mk?mret(P,o.mk):{r:P.geo,ru:0},lr:o.lr||(()=>lr),dev:o.dev,big:o.big,prem:o.prem,lbw:o.lbw});
+ // Monte Carlo: class returns from the CMA (seeded), loss ratios lognormal and independent of markets
+ const c=C(),z=c.Z(M.n,NP,T),rl=c.rng(20261204),Rr=new Float64Array(M.n),s2=Math.log(1+cv*cv),sl=Math.sqrt(s2);
+ PS.forEach(P=>{P.b=base(P);P.sc=SC.map(s=>runS(P,s.o));P.mc={ST:new Float64Array(NP),low:0,callMax:new Float64Array(NP),pT:[]}});
+ const Sy=PS.map(()=>Array.from({length:T},()=>new Float64Array(NP)));
+ for(let k=0;k<NP;k++){const lrs=[];for(let t=0;t<T;t++){const u1=Math.max(1e-12,rl()),u2=rl();lrs.push(lr*Math.exp(sl*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2)-s2/2))}
+  const rets=[];for(let t=0;t<T;t++){const o=(k*T+t)*M.n;for(let i=0;i<M.n;i++){let s=0;for(let j=0;j<=i;j++)s+=M.L[i][j]*z[o+j];Rr[i]=M.mu[i]+s}rets.push(Float64Array.from(Rr))}
+  PS.forEach((P,pi)=>{const o=sim(p,X,P,{ret:t=>({r:c.dot(P.a,rets[t])+P.c,ru:0}),lr:t=>lrs[t]});P.mc.ST[k]=o.S[T-1];const cm=Math.max(...o.call);P.mc.callMax[k]=cm;if(cm>0)P.mc.low++;o.S.forEach((v,t)=>Sy[pi][t][k]=v)})}
+ const q=(a,f)=>{const b=Float64Array.from(a).sort();return b[Math.min(b.length-1,Math.max(0,Math.floor(f*(b.length-1))))]};
+ PS.forEach((P,pi)=>{P.pLow=P.mc.low/NP;P.sMed=q(P.mc.ST,.5);P.s05=q(P.mc.ST,.05);P.call95=q(P.mc.callMax,.95);P.med=Sy[pi].map(a=>q(a,.5));P.p05=Sy[pi].map(a=>q(a,.05));P.p95=Sy[pi].map(a=>q(a,.95));
+  P.ldGap=P.dur-LD;P.liq0=(R0+U0+OL)/Math.max(1,A0*P.liq);
+  const nep1=npw*(1+(+p.g||0))-(U0>0&&npw>0?U0/npw*npw*(+p.g||0):0),strPaid=R0*(1+dev)*run[0]+(nep1*Math.min(lr95,+p.agg>0?+p.agg:Infinity)+bigN)*pat[0];P.claimCover=strPaid>0?(A0*P.cs+npw*(1+(+p.g||0))*(1-(+p.er||0)))/strPaid:Infinity;P.strPaid=strPaid;
+  P.allS=P.sc.at(-1).S[0];P.allSst=P.sc.at(-1).Sst[0];P.allPS=P.sc.at(-1).ps[0];P.allCall=P.sc.at(-1).call[0];
+  P.ord=Math.max(.1*S0,Math.max(0,p.ni0!=null&&p.ni0!==""?+p.ni0:P.b.ni[0]));P.inc=A0*P.geo;
+  P.rbc0=+p.acl>0?S0/+p.acl:null;P.rbcAll=+p.acl>0?P.allSst/+p.acl:null;
+  P.lim=[["Public equities",P.eq,p.limEq],["High yield and bank loans",P.hy,p.limHy],["Alternatives",P.al,p.limAlt],["Loan-back to parent (share of total assets)",LB/Math.max(1,A0+LB),p.limLB]].filter(x=>x[2]!=null&&x[2]!=="");
+  P.tests=tests(p,P,{S0,psm,minS,npw})});
+ return{p,M,T,NP,y0,PS,SC,S0,A0,LB,R0,U0,OL,npw,LD,lr95,bigN,dev,pat,run,ps0:S0>0?npw/S0:Infinity,rs0:S0>0?R0/S0:Infinity,floor0:Math.max(minS,npw*(1+(+p.g||0))/psm)}}
+function tests(p,P,k){const t=[],psm=k.psm,bad=x=>({v:x,ok:false}),R=(id,n,ok,val,why)=>t.push({id,n,ok,val,why});
+ R("ps","Premium leverage stays within limit after the worst year",P.allPS<=psm,`${PCT(k.npw/k.S0,0)} now, ${isFinite(P.allPS)?PCT(P.allPS,0):"surplus gone"} after all shocks (limit ${PCT(psm,0)})`,`Net premiums written to surplus. NAIC IRIS ratio 2 usual range is under 300%; the domicile or team may set its own limit.`);
+ R("liq","Liabilities covered by liquid assets",P.liq0<=1,`${PCT(P.liq0,0)} of liquid assets (limit 100%)`,"Adjusted liabilities to liquid assets, NAIC IRIS ratio 9 (usual range under 100%). Loan-backs and alternatives are not counted as liquid.");
+ R("claims","Pays a bad claims year without selling longer bonds",P.claimCover>=1,`${XX(P.claimCover)} cover`,"Cash, short bonds and next year’s premium after expenses, against Year-1 claim payments in a 1-in-20 loss year with reserve strengthening and the large claim.");
+ R("dur","Asset duration close to the claims it pays",Math.abs(P.ldGap)<=(+p.dtol||1.5),`${P.dur.toFixed(1)} vs ${(P.dur-P.ldGap).toFixed(1)} years`,`Within ${(+p.dtol||1.5).toFixed(1)} years (team default). Reserve duration comes from the payout pattern.`);
+ R("stress","Surplus stays above the floor when everything goes wrong",P.allCall<=0,P.allCall>0?`${MM(P.allCall)} of new capital needed`:`${MM(P.allSst)} statutory surplus left, floor ${MM(Math.max(k.minS,k.npw/psm))}`,"Statutory surplus at the end of Year 1. Floor: the larger of the minimum capital and surplus entered and the surplus needed to keep premium leverage within the limit.");
+ R("prob","Low chance of needing new capital",P.pLow<=(+p.pmax||.05),`${PCT(P.pLow,0)} of paths (limit ${PCT(+p.pmax||.05,0)})`,"Share of 2,000 market-and-loss paths in which surplus falls below the floor in any year (team default limit 5%).");
+ if(+p.div>0)R("div",p.divrule==="approval"?"Planned dividend (needs regulator approval)":"Planned dividend within the ordinary limit",p.divrule==="approval"?null:+p.div<=P.ord,`${MM(+p.div)} a year vs ${MM(P.ord)}`,p.divrule==="approval"?"The domicile requires approval for any dividend.":"Ordinary limit: the greater of 10% of surplus or net income (NAIC Insurance Holding Company System Model Act); larger dividends need regulator approval. States and captive domiciles vary.");
+ if(P.rbc0!=null)R("rbc","Risk-based capital ratio stays comfortable",P.rbcAll>=(+p.rbcT||3),`${PCT(P.rbc0,0)} now, ${PCT(P.rbcAll,0)} after all shocks (target ${PCT(+p.rbcT||3,0)})`,"Statutory surplus over the Authorized Control Level entered, held at today’s level. Regulator action begins below 200% (Company Action Level), 150%, 100% and 70% (NAIC RBC Model Act).");
+ if(P.lim.length)R("lim","Inside the investment limits",P.lim.every(x=>x[1]<=+x[2]+1e-9),P.lim.filter(x=>x[1]>+x[2]+1e-9).map(x=>`${x[0]} ${PCT(x[1],0)} > ${PCT(+x[2],0)}`).join("; ")||"All within","Limits entered for this client (domicile rules and the investment policy the regulator approved).");
+ return t}
+function head(R){const P=R.PS,c=P[0],o=P.slice(1);const np=x=>x.tests.filter(t=>t.ok===true).length,nt=c.tests.filter(t=>t.ok!=null).length;
+ if(!o.length)return`${c.n} passes ${np(c)} of ${nt} tests; ${PCT(c.pLow,0)} chance of needing new capital in ${R.T} years`;
+ const b=o.reduce((a,x)=>np(x)>np(a)||(np(x)===np(a)&&x.pLow<a.pLow)?x:a);
+ const d=Math.round(b.pLow*100)-Math.round(c.pLow*100);return`${b.n} passes ${np(b)} of ${nt} tests (${c.n} ${np(c)})${d?` and ${d<0?"cuts":"raises"} the chance of needing new capital in ${R.T} years from ${PCT(c.pLow,0)} to ${PCT(b.pLow,0)}`:`, with the same ${PCT(c.pLow,0)} chance of needing new capital in ${R.T} years`}`}
+function svg(R){const W=600,H=300,m={l:58,r:150,t:16,b:34},T=R.T,P=R.PS,vs=P.flatMap(x=>x.med).concat(P[Math.min(1,P.length-1)].p05,P[Math.min(1,P.length-1)].p95,[R.S0,R.floor0,0]),mx=Math.max(...vs)*1.05,mn=Math.min(0,Math.min(...vs)),X=t=>m.l+(W-m.l-m.r)*t/T,Y=v=>m.t+(H-m.t-m.b)*(mx-v)/(mx-mn||1);
+ const col=(x,i)=>/^current/i.test(x.n)?"#8A97A3":/^recommend/i.test(x.n)?"#153145":["#8A97A3","#153145","#3E7CB1","#6B4E9B"][i%4];let h=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" role="img" aria-label="Surplus over time">`;
+ const rg=mx-mn,st=[1,2,5,10,20,25,50,100,200,500].map(x=>x*1000).find(s=>rg/s<=6)||1e6;for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+5}" font-size="14" text-anchor="end" fill="var(--mute)">${MM(v)}</text>`;
+ const B=P[Math.min(1,P.length-1)];h+=`<path d="${[R.S0,...B.p95].map((v,t)=>(t?"L":"M")+X(t).toFixed(1)+" "+Y(v).toFixed(1)).join("")}${[R.S0,...B.p05].map((v,t,a)=>"L"+X(T-t).toFixed(1)+" "+Y(a[T-t]).toFixed(1)).join("")}Z" fill="#153145" opacity=".08"/>`;
+ h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(R.floor0)}" y2="${Y(R.floor0)}" stroke="var(--bad)" stroke-dasharray="6 4" stroke-width="1.5"/><text x="${m.l+6}" y="${Y(R.floor0)-6}" font-size="14" fill="var(--bad)">Capital floor</text>`;
+ P.forEach((x,i)=>h+=`<path d="${[R.S0,...x.med].map((v,t)=>(t?"L":"M")+X(t).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="${col(x,i)}" stroke-width="2.5"/>`);
+ const lab=P.map((x,i)=>({i,y:Y(x.med[T-1]),t:`${x.n} ${MM(x.med[T-1])}`})).sort((a,b)=>a.y-b.y);for(let k=1;k<lab.length;k++)if(lab[k].y-lab[k-1].y<17)lab[k].y=lab[k-1].y+17;
+ lab.forEach(l=>h+=`<text x="${W-m.r+8}" y="${l.y+5}" font-size="14" font-weight="700" fill="${col(P[l.i],l.i)}">${esci(l.t)}</text>`);
+ for(let t=0;t<=T;t++)h+=`<text x="${X(t)}" y="${H-10}" font-size="14" text-anchor="middle" fill="var(--mute)">FY${String(R.y0+t).slice(2)}</text>`;return h+`</svg>`}
+function client(){const k=IAM.client&&IAM.client();return k?{k,d:IAM.info(k)}:null}
+function num(v){const x=parseFloat(String(v).replace(/[,$%\s]/g,"").replace(/^\((.*)\)$/,"-$1"));return isFinite(x)?x:null}
+const PCTK=["lbr","g","lr","er","cv","agg","dev","tax","psmax","rbcT","pmax","dr","limEq","limHy","limAlt","limLB"];
+function inp(id,v,ph,w){const pc=PCTK.includes(id);return`<input class="ssel" data-ins="${id}" type="text" inputmode="decimal" value="${v==null||v===""?"":pc?+(v*100).toFixed(2):Math.round(v).toLocaleString("en-US")}" placeholder="${ph||""}" style="width:${w||130}px">`}
+const okC=o=>o===true?'<span style="color:var(--ok,#2E7D32);font-weight:700">✓ Pass</span>':o===false?'<span style="color:var(--bad);font-weight:700">✕ Fails</span>':'<span class="note">Check</span>';
+function render(){const v=(location.hash||"").slice(1);if(!INSV.includes(v))return;const c=client(),body=$i("ins-"+v.slice(2));if(!body)return;
+ if(!c){body.innerHTML='<p class="note">Choose or add a client first.</p>';return}const d=c.d,p=d.ins;
+ document.querySelectorAll(".ins-name").forEach(e=>e.textContent=d.name+(p&&p.name?": "+p.name:""));
+ if(!p||!(+p.A>0&&+p.npw>0)){body.innerHTML=`<div class="panel"><h3>No insurance company entered for ${esci(d.name)}</h3><p class="note">Use this for an insurer or captive client, or for a captive owned by this client. Enter the statutory balance sheet and premium and loss figures on Company inputs, or start from a fictional example captive and replace its figures.</p><div class="row" style="gap:10px;margin-top:10px"><button class="b pri" id="ins-ex">Start from example captive (fictional)</button><a class="b" href="#i-inputs">Enter company</a></div></div>`+(v==="i-inputs"?inputsHtml(d.ins||{}):"");
+  const b=$i("ins-ex");if(b)b.onclick=()=>{d.ins=JSON.parse(JSON.stringify(IEX));IAM.save&&IAM.save();render()};if(v==="i-inputs")wire(d);return}
+ if(!C()){body.innerHTML='<p class="note">The capital market assumptions did not load.</p>';return}
+ const R=IAM.insResult(d);if(!R){body.innerHTML='<p class="note">The First Citizens capital market assumptions did not load.</p>';return}
+ body.innerHTML=v==="i-decide"?decideHtml(R):v==="i-inputs"?inputsHtml(p):v==="i-alloc"?allocHtml(R):shockHtml(R);
+ wire(d);const xb=$i("ins-xls");if(xb)xb.onclick=()=>{try{IAM.dlBlob(IAM.bookXlsx(sheets(R,d.name)),(d.name||"client").replace(/[^A-Za-z0-9]+/g,"-")+"-insurance-review.xlsx");$i("ins-msg").textContent="Downloaded. If nothing appears, open the standalone copy: this viewer may block downloads."}catch(e){$i("ins-msg").textContent="Export failed: "+e.message}}}
+function decideHtml(R){const P=R.PS,p=R.p,yN=R.y0+R.T;
+ const kp=[[MM(R.S0),`Surplus today (${MM(R.A0+R.LB)} assets)`,R.S0<R.floor0],[PCT(R.ps0,0),"Net premiums written to surplus",R.ps0>(+p.psmax||3)],[XX(R.rs0),"Loss reserves to surplus: a 10% reserve miss costs "+PCT(.1*R.rs0,0)+" of surplus"],[`${R.LD.toFixed(1)} yrs`,"Duration of the claims in reserves"]];
+ const tn=P[0].tests;
+ return`<p class="lead" style="font-size:20px;font-weight:700;margin:0 0 12px">${esci(head(R))}</p><div class="kpis">${kp.map(x=>`<div class="kpi"><b${x[2]?' style="color:var(--bad)"':""}>${x[0]}</b><span>${esci(x[1])}</span></div>`).join("")}</div>
+ <div class="panel"><h3>Headline tests</h3><div class="scroll"><table class="gt"><thead><tr><th>Test</th>${P.map(x=>`<th>${esci(x.n)}</th>`).join("")}</tr></thead><tbody>
+ ${tn.map((t,j)=>`<tr><td><b>${esci(t.n)}</b><br><small class="note">${esci(t.why)}</small></td>${P.map(x=>`<td>${okC(x.tests[j].ok)}<br><small>${esci(x.tests[j].val)}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+ <div class="grid2" style="margin-top:14px"><div class="panel"><h3>Surplus, middle outcome of ${R.NP.toLocaleString()} market-and-loss paths</h3>${svg(R)}<p class="note">Shaded: 1-in-20 weak to 1-in-20 strong years for ${esci((P[1]||P[0]).n)}. Dividends are paid only when surplus stays above the floor.</p></div>
+ <div class="panel"><h3>What each portfolio does</h3><div class="scroll"><table class="gt"><thead><tr><th></th>${P.map(x=>`<th>${esci(x.n)}</th>`).join("")}</tr></thead><tbody>
+ ${[["Expected investment return a year",x=>MM(x.inc)+" ("+PCT(x.geo,1)+")"],[`Surplus ${yN}, middle`,x=>MM(x.sMed)],[`Surplus ${yN}, 1-in-20 weak`,x=>MM(x.s05)],["Chance of needing new capital",x=>PCT(x.pLow,0)],["New capital needed, 1-in-20 bad",x=>MM(x.call95)],["Surplus after all shocks at once",x=>MM(x.allS)],["Statutory surplus after all shocks",x=>MM(x.allSst)],["Volatility of the portfolio",x=>PCT(x.sd,1)],["Asset duration",x=>x.dur.toFixed(1)+" yrs"]].map(([n,f])=>`<tr><td>${n}</td>${P.map(x=>`<td>${f(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+ <p class="note">${p.type==="sp"||p.type==="grp"?"New capital would come from the parent or members.":"New capital would come from the owners or capital markets."}</p></div></div>
+ <div class="panel" style="margin-top:14px"><div class="row" style="gap:10px;align-items:center"><button class="b" id="ins-xls">Download insurance Excel</button><span class="note" id="ins-msg">The client deck includes the insurance slides.</span></div></div>`+aboutHtml(R)}
+function inputsHtml(p){const f=(id,lab,ph,help,w)=>`<label class="ctl" style="display:grid;gap:4px"><span><b>${lab}</b></span>${inp(id,p[id],ph,w)}${help?`<small class="note">${help}</small>`:""}</label>`,sel=(id,o,lab,help)=>`<label class="ctl" style="display:grid;gap:4px"><b>${lab}</b><select class="ssel" data-ins="${id}">${Object.entries(o).map(([k,n])=>`<option value="${k}"${(p[id]||"")===k?" selected":""}>${esci(n)}</option>`).join("")}</select>${help?`<small class="note">${help}</small>`:""}</label>`;
+ const G=(t,h,x)=>`<h4 style="margin:18px 0 4px">${t}</h4>${h?`<p class="note">${h}</p>`:""}<div class="qform" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:8px">${x}</div>`;
+ return`<div class="panel" style="margin-top:14px"><h3>Company inputs</h3><p class="note">From the latest statutory annual statement (or audited statements for a captive that does not file one), the actuarial opinion and the reinsurance program. Amounts in $K. Saved for this client. Life and annuity business is not covered yet.</p>
+ ${G("The company","",`<label class="ctl" style="display:grid;gap:4px"><b>Company name</b><input class="ssel" data-ins="name" type="text" value="${esci(p.name||"")}" style="width:100%"></label>${sel("type",TYPES,"Type")}
+ <label class="ctl" style="display:grid;gap:4px"><b>Domicile</b><input class="ssel" data-ins="dom" type="text" value="${esci(p.dom||"")}" placeholder="State or country" style="width:100%"><small class="note">Capital rules, dividend approval and investment limits depend on it: enter them below.</small></label>
+ <label class="ctl" style="display:grid;gap:4px"><b>Statement date</b><input class="ssel" data-ins="asof" type="text" value="${esci(p.asof||"")}" placeholder="2025-12-31" style="width:140px"></label>`)}
+ ${G("Balance sheet","Surplus = invested assets + loan-back − reserves − unearned premium − other liabilities.",`${f("A","Cash and invested assets ($K)","0","Market value.")}${f("LB","Loan-back to the parent ($K)","0","Loans from the captive to its parent or affiliates, where the regulator allows them. Not counted as liquid.")}${f("lbr","Loan-back interest rate (%)","")}
+ ${f("R","Loss and loss-adjustment expense reserves, net ($K)","0","Case reserves plus IBNR, net of reinsurance.")}${f("UPR","Unearned premium reserve ($K)","0","Zero if the policy year ends on the statement date.")}${f("OL","Other liabilities ($K)","0")}`)}
+ ${G("Premiums and losses","",`${f("npw","Net premiums written last year ($K)","0")}${f("g","Premium growth (% a year)","3","",90)}${f("lr","Expected loss and LAE ratio (%)","70","Losses and loss-adjustment expenses as a share of earned premium.",90)}${f("er","Expense ratio (%)","12","Underwriting, management, fronting and reinsurance costs as a share of written premium.",90)}
+ ${f("cv","Loss ratio volatility (% of the expected loss ratio)","30","How much a year’s loss ratio varies. 1-in-20 bad year shown on Claims and market shocks.",90)}${sel("pat",Object.fromEntries(Object.entries(PATS).map(([k,v])=>[k,v.n])),"Claims payout pattern","Illustrative; paste the actuary’s pattern below to replace it.")}
+ <label class="ctl" style="display:grid;gap:4px"><b>Actuary’s payout pattern, optional</b><input class="ssel" data-inspat="1" type="text" value="${esci((p.patc||[]).map(x=>+(x*100).toFixed(1)).join("  "))}" placeholder="20  25  20  15  10  5  5" style="width:100%"><small class="note">Percent of a year’s losses paid in that year, the next, and so on.</small></label>`)}
+ ${G("Reinsurance and shocks","",`${f("ret","Retention per claim ($K)","","Reinsurance pays above this. Blank = no per-claim reinsurance.")}${f("agg","Aggregate stop-loss attaches at loss ratio (%)","","Blank = none.",90)}${f("big","Large single claim to test ($K)","0")}${f("dev","Reserve strengthening to test (% of reserves)","10","NAIC IRIS ratios 11 and 12 flag development above 20% of surplus.",90)}
+ ${sel("mk",Object.fromEntries(Object.entries(MKT).map(([k,v])=>[k,v.n])),"Market shock in “All at once”")}`)}
+ ${G("Taxes, dividends and capital","",`${f("tax","Income tax rate (%)","21","",90)}<label class="ctl" style="display:grid;gap:4px"><b>Small-insurer election (831(b))</b><label class="row" style="gap:8px"><input type="checkbox" data-insck="t831"${p.t831?" checked":""} style="width:20px;height:20px"> Taxed on investment income only</label><small class="note">Check eligibility and the current premium limit with tax advisers.</small></label>
+ ${f("taxPrior","Income tax paid last year ($K), optional","","For loss carrybacks. Blank estimates it from an expected year.")}${f("ni0","Net income last year ($K), optional","","For the ordinary dividend limit. Blank uses the Year-1 forecast.")}
+ ${f("div","Planned dividend to the parent or owners ($K a year)","0")}${sel("divrule",{naic:"Ordinary limit: greater of 10% of surplus or net income",approval:"Regulator approval needed for any dividend"},"Dividend rule","Default follows the NAIC holding company model act; captive domiciles often require approval.")}
+ ${f("minS","Minimum capital and surplus required ($K)","0","Set by the domicile or the regulator’s approval of the business plan.")}${f("psmax","Premium-to-surplus limit (%)","300","NAIC IRIS ratio 2 usual range is under 300%.",90)}${f("acl","Authorized Control Level RBC ($K), optional","","From the RBC filing, if the company files one (many captives do not).")}${f("rbcT","RBC ratio target (%)","300","Regulator action starts below 200%.",90)}`)}
+ ${G("Investment limits","Blank means not tested. Enter the domicile’s rules and the investment policy the regulator approved.",`${f("limEq","Most in public equities (% of invested assets)","",'',90)}${f("limHy","Most below investment grade (%)","","",90)}${f("limAlt","Most in alternatives (%)","","",90)}${f("limLB","Most in loan-backs (% of total assets)","","",90)}`)}
+ ${G("Projection","",`${f("hz","Years to project","5","3 to 10.",90)}${f("dr","Discount rate for reserve duration (%)","4","",90)}${f("dtol","Duration gap allowed (years)","1.5","",90)}${f("pmax","Highest acceptable chance of needing capital (%)","5","",90)}`)}</div>`}
+function allocHtml(R){const p=R.p,P=R.PS;
+ const rows=ISLV.map(s=>`<tr><td>${esci(s.n)}</td>${(p.ports||[]).map((q,i)=>`<td><input class="ssel" data-insw="${i}|${s.k}" type="text" inputmode="decimal" value="${q.w&&q.w[s.k]?+(q.w[s.k]*100).toFixed(1):""}" placeholder="0" style="width:70px"> %</td>`).join("")}</tr>`).join("");
+ return`<div class="panel" style="margin-top:14px"><h3>Portfolios compared</h3><p class="note">Weights of cash and invested assets in %. Each building block is a fixed mix of the First Citizens 9/30/26 asset classes; short Treasuries are a stand-in scaled from First Citizens US government bonds to a 2-year duration. Returns are before tax; municipal bond income is largely tax-exempt for taxable insurers.</p><div class="scroll"><table class="gt"><thead><tr><th>Building block</th>${(p.ports||[]).map((q,i)=>`<th><input class="ssel" data-insn="${i}" type="text" value="${esci(q.n)}" style="width:130px"></th>`).join("")}</tr></thead><tbody>${rows}
+ <tr class="tot"><td>Total</td>${P.map(x=>`<td${Math.abs(x.tw-1)>.005?' style="color:var(--bad)"':""}>${PCT(x.tw,0)}</td>`).join("")}</tr>
+ ${[["Expected return (arithmetic)",x=>PCT(x.mu,2)],["Compound return (estimate)",x=>PCT(x.geo,2)],["Volatility",x=>PCT(x.sd,1)],["Asset duration (years)",x=>x.dur.toFixed(1)],[`Reserve duration ${R.LD.toFixed(1)} years: gap`,x=>(x.ldGap>=0?"+":"")+x.ldGap.toFixed(1)],["Cash and short bonds",x=>PCT(x.cs,0)],["Liquid assets",x=>PCT(x.liq,0)],["Carried at cost in statutory accounts",x=>PCT(x.st,0)]].map(([n,f])=>`<tr><td>${n}</td>${P.map(x=>`<td>${f(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+ <div class="row" style="gap:10px;margin-top:10px">${(p.ports||[]).length<4?'<button class="b" id="ins-addp">Add a portfolio</button>':""}${(p.ports||[]).length>1?'<button class="b" id="ins-delp">Remove the last portfolio</button>':""}</div></div>
+ <div class="panel" style="margin-top:14px"><h3>Claims payout</h3><p class="note">${esci(Array.isArray(p.patc)&&p.patc.length?"Actuary’s pattern":(PATS[p.pat]||PATS.gl).n)}: ${R.pat.map((x,i)=>`year ${i+1} ${PCT(x,0)}`).join(", ")}. Today’s reserves of ${MM(R.R0)} are expected to be paid ${R.run.slice(0,5).map((x,i)=>`${MM(R.R0*x)} in ${R.y0+i+1}`).join(", ")}${R.run.length>5?" and the rest later":""}.</p></div>`}
+function shockHtml(R){const P=R.PS,p=R.p,fl=R.floor0;
+ const cell=(o,base)=>{const s=o.S[0],b=s<fl;return`<td${b?' style="color:var(--bad);font-weight:700"':""}>${MM(s)}${b?" ▼":""}<br><small>stat. ${MM(o.Sst[0])} · P/S ${isFinite(o.ps[0])?PCT(o.ps[0],0):"–"}${o.call[0]>0?` · needs ${MM(o.call[0])}`:""}</small></td>`};
+ return`<div class="panel" style="margin-top:14px"><h3>Claims and market shocks: surplus at the end of Year 1</h3><p class="note">Expected Year-1 surplus and the floor (${MM(fl)}) for comparison. ▼ marks surplus below the floor; “needs” is the new capital to get back to it. Statutory surplus carries investment-grade bonds at amortized cost, so bond price losses from rate rises do not reduce it unless bonds are sold.</p><div class="scroll"><table class="gt"><thead><tr><th>Shock</th>${P.map(x=>`<th>${esci(x.n)}</th>`).join("")}</tr></thead><tbody>
+ <tr><td><b>Expected year</b></td>${P.map(x=>cell(x.b)).join("")}</tr>${R.SC.map((S,j)=>`<tr><td><b>${esci(S.n)}</b><br><small class="note">${esci(S.h)}</small></td>${P.map(x=>cell(x.sc[j])).join("")}</tr>`).join("")}</tbody></table></div></div>
+ <div class="panel" style="margin-top:14px"><h3>Why the loss side matters as much as the portfolio</h3><p class="note">With reserves at ${XX(R.rs0)} surplus, every 10% the reserves prove short costs ${PCT(.1*R.rs0,0)} of surplus. A 1-in-20 loss year adds about ${MM((R.lr95-(+p.lr||0))*R.npw*(1+(+p.g||0)))} of losses. Equities at ${PCT(P[0].eq,0)} of the ${esci(P[0].n)} portfolio would lose about ${MM(P[0].eq*R.A0*.42)} in a 2008-style fall.</p></div>`+aboutHtml(R)}
+function aboutHtml(R){return`<details class="panel" style="margin-top:14px"><summary><b>How this review works</b></summary><p class="note">Returns: ${esci(R.M.label)} (22 classes, with their volatilities and correlations), compound returns before tax. Each year premiums are written and earned (unearned premium kept at today’s share of premium), losses are incurred at the loss ratio and paid on the payout pattern, opening reserves run off on the same pattern, expenses are paid, and investment returns are earned on assets with cash flows mid-year. Taxes are charged at the rate entered on pre-tax income (investment income only under 831(b)), with municipal bond interest 75% exempt (the property-casualty proration), losses carried back two years against tax paid and then forward, and investment returns taxed as if realized. Dividends are paid only when statutory surplus stays above the floor. ${R.NP.toLocaleString()} paths of ${R.T} years: markets drawn from the assumptions, loss ratios drawn separately (lognormal, ${PCT(+R.p.cv||0,0)} volatility), with no link between the two and no underwriting cycle from year to year. Paths are on a market-value basis; the shock tests and the floor use statutory surplus. Shock tests use calendar-year 2008 and 2022 index returns by building block (alternatives are a team estimate). Statutory surplus assumes investment-grade bonds are held at amortized cost, below-investment-grade bonds, equities and alternatives at market. Ratios and thresholds: NAIC IRIS usual ranges (ratio 2 net premium to surplus under 300%, ratio 9 liabilities to liquid assets under 100%, ratios 11–12 reserve development under 20% of surplus), NAIC RBC action levels (200%, 150%, 100%, 70% of Authorized Control Level), and the NAIC holding company model act’s ordinary dividend limit. Captive domiciles set their own capital, dividend and investment rules: enter them per client. RBC is not recalculated: today’s Authorized Control Level is held. Not covered: life and annuity business, catastrophe models, reinsurer credit risk, and interest-rate-driven reserve discounting. Model estimate; needs model-risk and actuarial review before client use.</p></details>`}
+function wire(d){const b=document.querySelector(".view.on");if(!b)return;const p=d.ins=d.ins||{};const done=()=>{if(!p.ports)p.ports=JSON.parse(JSON.stringify(IEX.ports));IAM.save&&IAM.save();render()};
+ b.querySelectorAll("[data-ins]").forEach(e=>e.onchange=()=>{const k=e.dataset.ins;if(["name","dom","asof","type","pat","mk","divrule"].includes(k))p[k]=e.value;else{const x=num(e.value);p[k]=x==null?null:PCTK.includes(k)?x/100:x}done()});
+ b.querySelectorAll("[data-inspat]").forEach(e=>e.onchange=()=>{const a=e.value.split(/[\s;,]+/).map(num).filter(x=>x!=null&&x>=0);p.patc=a.length?a.map(x=>x/100):null;done()});
+ b.querySelectorAll("[data-insck]").forEach(e=>e.onchange=()=>{p[e.dataset.insck]=e.checked;done()});
+ b.querySelectorAll("[data-insw]").forEach(e=>e.onchange=()=>{const[i,k]=e.dataset.insw.split("|"),q=p.ports[+i];q.w=q.w||{};q.w[k]=(num(e.value)||0)/100;done()});
+ b.querySelectorAll("[data-insn]").forEach(e=>e.onchange=()=>{p.ports[+e.dataset.insn].n=e.value;done()});
+ const ad=$i("ins-addp");if(ad)ad.onclick=()=>{p.ports.push({n:"Alternative "+p.ports.length,w:{...(p.ports.at(-1).w||{})}});done()};
+ const dl=$i("ins-delp");if(dl)dl.onclick=()=>{p.ports.pop();done()}}
+function sheets(R,nm){const N=v=>[v,4],P2=v=>[v,5],H=a=>a.map(x=>[x,2]),P=R.PS,p=R.p,yrs=Array.from({length:R.T},(_,t)=>String(R.y0+t+1));
+ const rows=[[[`Insurance review: ${p.name||""}`,1]],[`${nm} · ${TYPES[p.type]||""}${p.dom?" · "+p.dom:""} · statement ${p.asof||"n/a"} · USD thousands · Prototype, not for client use`],[head(R)],[],
+ H(["Company today","Value"]),["Cash and invested assets",N(R.A0)],["Loan-back to parent",N(R.LB)],["Loss and LAE reserves",N(R.R0)],["Unearned premium",N(R.U0)],["Other liabilities",N(R.OL)],["Surplus",N(R.S0)],["Net premiums written",N(R.npw)],["Net premiums written to surplus",P2(R.ps0)],["Reserves to surplus",+R.rs0.toFixed(2)],["Reserve duration (years)",+R.LD.toFixed(2)],["1-in-20 loss ratio",P2(R.lr95)],["Capital floor next year",N(R.floor0)],[],
+ H(["Headline test",...P.map(x=>x.n)]),...P[0].tests.map((t,j)=>[t.n,...P.map(x=>(x.tests[j].ok===true?"Pass: ":x.tests[j].ok===false?"Fails: ":"Check: ")+x.tests[j].val)]),[],
+ H(["Portfolio",...P.map(x=>x.n)]),...[["Expected return",x=>P2(x.mu)],["Compound return",x=>P2(x.geo)],["Volatility",x=>P2(x.sd)],["Asset duration",x=>+x.dur.toFixed(2)],["Liquid assets",x=>P2(x.liq)],["Surplus at end, middle",x=>N(x.sMed)],["Surplus at end, 1-in-20 weak",x=>N(x.s05)],["Chance of needing new capital",x=>P2(x.pLow)],["New capital needed, 1-in-20 bad",x=>N(x.call95)]].map(([n,f])=>[n,...P.map(f)]),[],
+ H(["Building block weights",...P.map(x=>x.n)]),...ISLV.map(s=>[s.n,...P.map(x=>P2(+x.w[s.k]||0))]),[],
+ H(["Year-1 surplus after shock",...P.map(x=>x.n)]),["Expected year",...P.map(x=>N(x.b.S[0]))],...R.SC.map((S,j)=>[S.n,...P.map(x=>N(x.sc[j].S[0]))]),
+ H(["Year-1 statutory surplus after shock",...P.map(x=>x.n)]),...R.SC.map((S,j)=>[S.n,...P.map(x=>N(x.sc[j].Sst[0]))]),[]];
+ P.forEach(x=>{rows.push(H([`${x.n}: expected path`,...yrs]));[["Net premiums written",o=>o.npw],["Claims paid",o=>o.paid],["Underwriting result",o=>o.uw],["Investment return",o=>o.inv],["Net income",o=>o.ni],["Dividend paid",o=>o.div],["Loss reserves",o=>o.R],["Cash and invested assets",o=>o.A],["Surplus",o=>o.S]].forEach(([n,f])=>rows.push([n,...f(x.b).map(N)]));rows.push(["Surplus, middle of paths",...x.med.map(N)],["Surplus, 1-in-20 weak",...x.p05.map(N)],[])});
+ rows.push(["Model estimate; needs model-risk and actuarial review. Payout patterns and alternative shock returns are illustrative unless replaced."]);
+ return[{name:"Insurance review",cols:[48,...Array.from({length:Math.max(P.length,R.T)},()=>16)],rows}]}
+let IRC=null;IAM.insResult=d=>{const p=d&&d.ins;if(!p||!(+p.A>0&&+p.npw>0)||!C())return null;const key=JSON.stringify(p);if(IRC&&IRC.key===key)return IRC.R;const R=insCalc(p);IRC={key,R};return R};
+IAM.insSlides=(k,tslide)=>{const d=IAM.info(k),R=d&&IAM.insResult(d);if(!R)return;const P=R.PS,p=R.p,w=[4.4,...P.map(()=>7.2/P.length)],yN=R.y0+R.T;
+ tslide(head(R),`${p.name||"Insurance company"}: ${MM(R.S0)} surplus, ${MM(R.npw)} net premium, ${MM(R.R0)} loss reserves. ${R.NP.toLocaleString()} market-and-loss paths, ${R.T} years.`,w,[["Test",...P.map(x=>x.n)],...P[0].tests.map((t,j)=>[t.n,...P.map(x=>(x.tests[j].ok===true?"Pass":x.tests[j].ok===false?"Fails":"Check")+": "+x.tests[j].val)])],"NAIC IRIS usual ranges and RBC action levels; domicile limits as entered. Model estimate; needs model-risk and actuarial review.");
+ tslide(`When everything goes wrong at once, surplus ends Year 1 at ${P.map(x=>x.n+" "+MM(x.allS)).join(", ")}`,`Surplus at the end of Year 1 after each shock; capital floor ${MM(R.floor0)}.`,w,[["Shock",...P.map(x=>x.n)],["Expected year",...P.map(x=>MM(x.b.S[0]))],...R.SC.map((S,j)=>[S.n,...P.map(x=>MM(x.sc[j].S[0])+(x.sc[j].call[0]>0?` (needs ${MM(x.sc[j].call[0])})`:""))]),[`Surplus ${yN}: middle / 1-in-20 weak`,...P.map(x=>MM(x.sMed)+" / "+MM(x.s05))],["Chance of needing new capital",...P.map(x=>PCT(x.pLow,0))]],"Market shocks use 2008 and 2022 calendar-year index returns; the loss year is 1 in 20 from the loss ratio volatility entered.")};
+IAM.insSheets=k=>{const d=IAM.info(k),R=d&&IAM.insResult(d);return R?sheets(R,d.name):[]};
+IAM.insRender=render;IAM.insCalc=insCalc;
+window.addEventListener("hashchange",render);document.addEventListener("change",e=>{if(e.target&&e.target.id==="client")setTimeout(render,0)});setTimeout(render,0);
+})();
+
+/*END INSURANCE*/
+function route(){window.renum();let v=(location.hash||"#decide").slice(1);if(!FIN.includes(v)&&!PROP.includes(v)&&!(window.PENV||[]).includes(v)&&!(window.INSV||[]).includes(v))v="decide";if(v==="p-check"&&!document.getElementById("p-v-check"))v="p-decide";const dl=document.querySelector('nav a[href="#'+v+'"]');if(dl&&dl.hasAttribute("data-detail")&&IAM.detail&&!IAM.detail()){location.hash="decide";v="decide"}
+ if(v!=="intake"&&!IAM.has()){if(location.hash!=="#intake")location.hash="intake";v="intake"}const mod=v.startsWith("i-")?"ins":v.startsWith("n-")?"pen":v.startsWith("p-")?"prop":"fin";
  document.getElementById("module").value=mod;
  document.querySelectorAll("[data-m]").forEach(x=>x.hidden=x.dataset.m!==mod);
  const vid=mod==="prop"?"p-v-"+v.slice(2):"v-"+v;
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===vid));
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  requestAnimationFrame(()=>["s1","s2","t1","t2","m1","p-s1","p-s2"].forEach(i=>{const s=document.getElementById(i);s&&s._draw&&s._draw()}))}
-document.getElementById("module").addEventListener("change",e=>{location.hash=e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
+document.getElementById("module").addEventListener("change",e=>{location.hash=e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
 window.addEventListener("hashchange",route);route();
 }
 </script>
