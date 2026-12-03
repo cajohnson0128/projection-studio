@@ -69,6 +69,20 @@ function checkPw(pw, stored) {
   const want = Buffer.from(h, "base64");
   return got.length === want.length && crypto.timingSafeEqual(got, want);
 }
+// Async versions for web requests: scryptSync would stall every other visitor while it runs.
+const SCRYPT = { N: 16384, r: 8, p: 1 };
+const scryptAsync = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64, SCRYPT, (e, k) => (e ? no(e) : ok(k))));
+async function hashPwAsync(pw) {
+  const salt = crypto.randomBytes(16);
+  return `s1$${salt.toString("base64")}$${(await scryptAsync(pw, salt)).toString("base64")}`;
+}
+async function checkPwAsync(pw, stored) {
+  const [v, s, h] = String(stored).split("$");
+  if (v !== "s1" || !s || !h) return false;
+  const got = await scryptAsync(pw, Buffer.from(s, "base64"));
+  const want = Buffer.from(h, "base64");
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
 const DUMMY = hashPw(crypto.randomBytes(12).toString("hex")); // equal timing for unknown usernames
 function pwProblem(pw, username) {
   if (typeof pw !== "string" || pw.length < MIN_PW) return `Use at least ${MIN_PW} characters.`;
@@ -153,7 +167,7 @@ function parseCookies(req) {
   const out = {};
   for (const part of String(req.headers.cookie || "").split(";")) {
     const i = part.indexOf("=");
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0) { try { out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim()); } catch { /* ignore a malformed cookie */ } }
   }
   return out;
 }
@@ -187,6 +201,12 @@ setInterval(() => {
 
 // ---------- sign-in throttling ----------
 const ipFails = new Map(); // ip -> [timestamps]
+setInterval(() => {
+  for (const [ip, list] of ipFails) {
+    const keep = list.filter(t => now() - t < 15 * 60e3);
+    if (keep.length) ipFails.set(ip, keep); else ipFails.delete(ip);
+  }
+}, 5 * 60e3).unref();
 function ipBlocked(ip) {
   const list = (ipFails.get(ip) || []).filter(t => now() - t < 15 * 60e3);
   ipFails.set(ip, list);
@@ -195,7 +215,15 @@ function ipBlocked(ip) {
 
 // ---------- helpers ----------
 function clientIp(req) {
-  if (TRUST_PROXY && req.headers["x-forwarded-for"]) return String(req.headers["x-forwarded-for"]).split(",")[0].trim();
+  // The FIRST X-Forwarded-For entry is whatever the visitor sent, so it can't be trusted for
+  // the sign-in limit or the activity log. Render's edge (Cloudflare) sets CF-Connecting-IP
+  // itself and appends the real address to the END of X-Forwarded-For, so use those.
+  if (TRUST_PROXY) {
+    const cf = String(req.headers["cf-connecting-ip"] || "").trim();
+    if (cf && cf.length <= 45) return cf;
+    const xff = String(req.headers["x-forwarded-for"] || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (xff.length) return xff[xff.length - 1].slice(0, 45);
+  }
   return req.socket.remoteAddress;
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -210,6 +238,11 @@ function baseHeaders(res, nonce) {
   if (SECURE_COOKIE) res.setHeader("Strict-Transport-Security", "max-age=31536000");
 }
 function send(res, code, body, type = "text/html; charset=utf-8") {
+  if (!res.hasHeader("Content-Security-Policy")) {
+    res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "no-store");
+  }
   res.statusCode = code; res.setHeader("Content-Type", type); res.end(body);
 }
 function redirect(res, to) { res.statusCode = 303; res.setHeader("Location", to); res.end(); }
@@ -328,7 +361,7 @@ async function handle(req, res) {
     const username = String(f.username || "").trim().slice(0, 64);
     if (ipBlocked(ip)) { audit("login_blocked_ip", { who: username, ip }); return loginPage(res, "Too many attempts from this network. Try again in 15 minutes.", username); }
     const u = db.prepare("SELECT * FROM users WHERE username=?").get(username);
-    const good = checkPw(String(f.password || ""), u ? u.pw : DUMMY);
+    const good = await checkPwAsync(String(f.password || ""), u ? u.pw : DUMMY);
     if (u && u.locked_until > now()) { audit("login_locked", { user: u, ip }); return loginPage(res, "This account is locked for 15 minutes after too many tries. An admin can reset it.", username); }
     if (!u || !good || u.disabled) {
       ipFails.get(ip).push(now());
@@ -364,12 +397,12 @@ async function handle(req, res) {
   if (p === "/password" && req.method === "POST") {
     const f = form(await readBody(req, 8192));
     if (!csrfOk(f.csrf)) return send(res, 403, "Forbidden", "text/plain");
-    if (!checkPw(String(f.current || ""), s.pw)) return pwPage(res, s, "Your current password isn't right.", !!s.must_change);
+    if (!(await checkPwAsync(String(f.current || ""), s.pw))) return pwPage(res, s, "Your current password isn't right.", !!s.must_change);
     if (f.next !== f.next2) return pwPage(res, s, "The two new passwords don't match.", !!s.must_change);
     if (f.next === f.current) return pwPage(res, s, "Choose a password different from the current one.", !!s.must_change);
     const prob = pwProblem(f.next, s.username);
     if (prob) return pwPage(res, s, prob, !!s.must_change);
-    db.prepare("UPDATE users SET pw=?, must_change=0 WHERE id=?").run(hashPw(f.next), s.id);
+    db.prepare("UPDATE users SET pw=?, must_change=0 WHERE id=?").run(await hashPwAsync(f.next), s.id);
     db.prepare("DELETE FROM sessions WHERE user_id=? AND hash<>?").run(s.id, s.hash); // sign out other devices
     audit("password_changed", { user: s, ip });
     return redirect(res, "/");
@@ -409,7 +442,7 @@ async function handle(req, res) {
       if (prob) return adminPage(res, s, null, prob);
       if (db.prepare("SELECT 1 FROM users WHERE username=?").get(username)) return adminPage(res, s, null, "That username is taken.");
       db.prepare("INSERT INTO users(username,display,pw,is_admin,must_change,created) VALUES(?,?,?,?,1,?)")
-        .run(username, String(f.display || username).slice(0, 80), hashPw(f.password), f.role === "admin" ? 1 : 0, now());
+        .run(username, String(f.display || username).slice(0, 80), await hashPwAsync(f.password), f.role === "admin" ? 1 : 0, now());
       audit("user_added", { user: s, ip, detail: `${username}${f.role === "admin" ? " (admin)" : ""}` });
       return adminPage(res, s, `Added ${username}. They'll choose their own password at first sign-in.`);
     }
@@ -424,7 +457,7 @@ async function handle(req, res) {
     if (p === "/admin/reset") {
       const prob = pwProblem(f.password, target.username);
       if (prob) return adminPage(res, s, null, prob);
-      db.prepare("UPDATE users SET pw=?, must_change=1, failed=0, locked_until=0 WHERE id=?").run(hashPw(f.password), target.id);
+      db.prepare("UPDATE users SET pw=?, must_change=1, failed=0, locked_until=0 WHERE id=?").run(await hashPwAsync(f.password), target.id);
       db.prepare("DELETE FROM sessions WHERE user_id=?").run(target.id);
       audit("password_reset", { user: s, ip, detail: target.username });
       return adminPage(res, s, `Reset ${target.username}. They'll choose a new password at next sign-in.`);
