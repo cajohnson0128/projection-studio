@@ -36,7 +36,7 @@ sends the page. To publish a Studio update, copy the new standalone file into `s
 | `DATA_KEY` | Required. Long random secret that encrypts saved work. Losing it makes saved work unreadable. |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_DISPLAY` | Creates the first admin on first start only. |
 | `SITE_NAME` | Name shown on sign-in, tab title and account bar (default "Institutional Enterprise Risk & Financial Consulting"). |
-| `ADMIN_RESET=1` | Recovery: at startup, resets the `ADMIN_USERNAME` account to `ADMIN_PASSWORD` (must change at sign-in), unlocks it, keeps saved work. Remove it right after. |
+| `ADMIN_RESET=1` | Recovery: at startup, resets the `ADMIN_USERNAME` account to `ADMIN_PASSWORD` (must change at sign-in), unlocks it, keeps saved work. Runs once per password value, so it is safe to leave set; to reset again, change `ADMIN_PASSWORD`. |
 | `DATA_DIR` | Where the database lives (`/data` in Docker). Must be a persistent disk. |
 | `STUDIO_FILE` | Path to the Studio page (default `studio/projection-studio-standalone.html`). |
 | `SESSION_IDLE_MINUTES`, `SESSION_MAX_HOURS` | Default 30 and 10. |

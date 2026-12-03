@@ -100,6 +100,7 @@ function open(buf, aad) {
   const resetRaw = Object.keys(process.env).find(k => k.trim().toUpperCase() === "ADMIN_RESET");
   const wantReset = resetRaw !== undefined && /^\s*(1|true|yes|on)\s*$/i.test(process.env[resetRaw]);
   if (resetRaw !== undefined && !wantReset) console.warn("ADMIN_RESET is set, but not to 1, so no reset ran. Set its value to 1.");
+  let resetState = "off";
   if (wantReset && (!u || !p)) console.warn("ADMIN_RESET is on, but ADMIN_USERNAME or ADMIN_PASSWORD is empty, so nothing was reset.");
   if (n === 0) {
     if (!u || !p) { console.warn("No users yet. Set ADMIN_USERNAME and ADMIN_PASSWORD to create the first admin."); return; }
@@ -110,23 +111,40 @@ function open(buf, aad) {
     audit("admin_bootstrap", { who: u });
     console.log(`Created first admin "${u}". They will be asked to choose a new password at first sign-in.`);
   } else if (wantReset && u && p) {
-    // Recovery: reset (or recreate) the admin from ADMIN_USERNAME/ADMIN_PASSWORD. Remove ADMIN_RESET afterwards.
-    const prob = pwProblem(p, u);
-    if (prob) { console.error("ADMIN_PASSWORD rejected: " + prob); process.exit(1); }
-    const row = db.prepare("SELECT id FROM users WHERE username=?").get(u);
-    if (row) {
-      db.prepare("UPDATE users SET pw=?, is_admin=1, disabled=0, must_change=1, failed=0, locked_until=0 WHERE id=?").run(hashPw(p), row.id);
-      db.prepare("DELETE FROM sessions WHERE user_id=?").run(row.id);
+    // Recovery: reset (or recreate) the admin from ADMIN_USERNAME/ADMIN_PASSWORD.
+    // One-shot: each username+password pair is applied once, so leaving ADMIN_RESET set is harmless.
+    // To reset again later, put a NEW value in ADMIN_PASSWORD.
+    db.exec("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    const fp = crypto.createHmac("sha256", KEY).update(`admin-reset\0${u.toLowerCase()}\0${p}`).digest("hex");
+    const done = db.prepare("SELECT v FROM settings WHERE k='admin_reset_fp'").get();
+    const lastReset = db.prepare("SELECT MAX(at) t FROM audit WHERE event='admin_reset' AND who=? COLLATE NOCASE").get(u).t;
+    const lastChange = db.prepare("SELECT MAX(at) t FROM audit WHERE event='password_changed' AND who=? COLLATE NOCASE").get(u).t;
+    const remember = () => db.prepare("INSERT INTO settings(k,v) VALUES('admin_reset_fp',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(fp);
+    if (done && done.v === fp) {
+      resetState = "already applied, skipped";
+    } else if (!done && lastReset && lastChange && lastChange > lastReset) {
+      // Reset from before this safeguard existed, and the admin has since chosen a new password.
+      remember(); resetState = "already applied, skipped";
     } else {
-      db.prepare("INSERT INTO users(username,display,pw,is_admin,must_change,created) VALUES(?,?,?,1,1,?)")
-        .run(u, process.env.ADMIN_DISPLAY || u, hashPw(p), now());
+      const prob = pwProblem(p, u);
+      if (prob) { console.error("ADMIN_PASSWORD rejected: " + prob); process.exit(1); }
+      const row = db.prepare("SELECT id FROM users WHERE username=?").get(u);
+      if (row) {
+        db.prepare("UPDATE users SET pw=?, is_admin=1, disabled=0, must_change=1, failed=0, locked_until=0 WHERE id=?").run(hashPw(p), row.id);
+        db.prepare("DELETE FROM sessions WHERE user_id=?").run(row.id);
+      } else {
+        db.prepare("INSERT INTO users(username,display,pw,is_admin,must_change,created) VALUES(?,?,?,1,1,?)")
+          .run(u, process.env.ADMIN_DISPLAY || u, hashPw(p), now());
+      }
+      remember();
+      audit("admin_reset", { who: u, detail: "ADMIN_RESET at startup" });
+      resetState = "ran";
+      console.warn(`ADMIN_RESET: "${u}" can now sign in with ADMIN_PASSWORD and must choose a new password. Saved work is untouched. This runs once; later deploys leave the password alone.`);
     }
-    audit("admin_reset", { who: u, detail: "ADMIN_RESET at startup" });
-    console.warn(`ADMIN_RESET: "${u}" can now sign in with ADMIN_PASSWORD and must choose a new password. Saved work is untouched. Remove ADMIN_RESET now.`);
   }
   // One line in the Render log that shows whether data survived the last deploy.
   const first = db.prepare("SELECT MIN(at) t FROM audit").get().t;
-  console.log(`Database ${path.join(DATA_DIR, "studio.db")}: ${db.prepare("SELECT COUNT(*) n FROM users").get().n} user(s), first activity ${first ? new Date(first).toISOString() : "none"}. Admin reset ${wantReset && u && p ? "ran" : "off"}.`);
+  console.log(`Database ${path.join(DATA_DIR, "studio.db")}: ${db.prepare("SELECT COUNT(*) n FROM users").get().n} user(s), first activity ${first ? new Date(first).toISOString() : "none"}. Admin reset ${resetState}.`);
 })();
 
 // ---------- sessions ----------
