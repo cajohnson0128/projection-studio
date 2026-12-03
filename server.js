@@ -10,6 +10,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const zlib = require("node:zlib");
 const { DatabaseSync } = require("node:sqlite");
 
 // ---------- settings ----------
@@ -243,7 +244,15 @@ function send(res, code, body, type = "text/html; charset=utf-8") {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Cache-Control", "no-store");
   }
-  res.statusCode = code; res.setHeader("Content-Type", type); res.end(body);
+  res.setHeader("X-Robots-Tag", "noindex, nofollow"); // private tool: keep it out of search engines
+  res.statusCode = code; res.setHeader("Content-Type", type);
+  // Compress larger pages (the Studio is about 1.2 MB, about 0.25 MB compressed) when the browser allows it.
+  const ae = String(res.req?.headers["accept-encoding"] || "");
+  if (body && Buffer.byteLength(body) > 4096 && /\bgzip\b/.test(ae)) {
+    res.setHeader("Content-Encoding", "gzip"); res.setHeader("Vary", "Accept-Encoding");
+    return res.end(zlib.gzipSync(body, { level: 6 }));
+  }
+  res.end(body);
 }
 function redirect(res, to) { res.statusCode = 303; res.setHeader("Location", to); res.end(); }
 function readBody(req, limit) {
@@ -353,6 +362,8 @@ async function handle(req, res) {
   const ip = clientIp(req);
 
   if (p === "/healthz") return send(res, 200, "ok", "text/plain");
+  if (p === "/robots.txt") return send(res, 200, "User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8");
+  if (p === "/favicon.ico") { res.setHeader("Cache-Control", "public, max-age=86400"); res.statusCode = 204; return res.end(); }
   if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, "Forbidden", "text/plain");
 
   if (p === "/login" && req.method === "GET") return getSession(req) ? redirect(res, "/") : loginPage(res);
@@ -431,7 +442,7 @@ async function handle(req, res) {
   if (p.startsWith("/admin")) {
     if (!s.is_admin) return send(res, 403, "Admins only.", "text/plain");
     if (req.method === "GET" && p === "/admin") return adminPage(res, s);
-    if (req.method !== "POST") return send(res, 404, "Not found", "text/plain");
+    if (req.method !== "POST") return notFound(res);
     const f = form(await readBody(req, 8192));
     if (!csrfOk(f.csrf)) return send(res, 403, "Forbidden", "text/plain");
     const target = f.id ? db.prepare("SELECT * FROM users WHERE id=?").get(Number(f.id)) : null;
@@ -463,7 +474,14 @@ async function handle(req, res) {
       return adminPage(res, s, `Reset ${target.username}. They'll choose a new password at next sign-in.`);
     }
   }
-  return send(res, 404, "Not found", "text/plain");
+  return notFound(res);
+}
+function notFound(res) {
+  const nonce = crypto.randomBytes(16).toString("base64");
+  baseHeaders(res, nonce);
+  send(res, 404, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · ${esc(SITE_NAME)}</title><style>${CSS}</style></head><body><div class="wrap"><div class="card">
+<h1>Page not found</h1><p class="sub">That address isn't part of ${esc(SITE_NAME)}.</p><p><a href="/">Go to the Studio</a> (you'll be asked to sign in if you aren't already).</p></div></div></body></html>`);
 }
 
 http.createServer((req, res) => {
