@@ -336,13 +336,32 @@ function studioSource() {
   return cache.html;
 }
 const SHIM = fs.readFileSync(path.join(__dirname, "studio-sync.js"), "utf8");
+// Test organizations built from public filings (Andy approved 2026-12-03 for the website).
+// They are offered to signed-in users through a "Load test organizations" button; they are
+// not part of the Studio build. Each file is a saved-client file in the Studio's own format.
+const TESTORG_DIR = path.join(__dirname, "testorgs");
+function loadTestOrgs() {
+  let files = [];
+  try { files = fs.readdirSync(TESTORG_DIR).filter(f => f.endsWith(".json")).sort(); } catch { return []; }
+  const out = [];
+  for (const f of files) {
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(TESTORG_DIR, f), "utf8"));
+      if (j.kind === "iam-projection-studio-client" && j.data && /TEST/.test(String(j.data.name || ""))) out.push(j);
+      else console.log(`Test organization file skipped (not a TEST saved-client file): ${f}`);
+    } catch { console.log(`Test organization file skipped (unreadable): ${f}`); }
+  }
+  return out;
+}
+const TESTORGS = loadTestOrgs();
+const TESTORGS_JSON = JSON.stringify(TESTORGS);
 function serveStudio(res, s) {
   let html;
   try { html = studioSource(); } catch { return send(res, 500, "Studio file not found on the server (STUDIO_FILE)."); }
   const rows = db.prepare("SELECT k,v FROM state WHERE user_id=?").all(s.id);
   const saved = {};
   for (const r of rows) { try { saved[r.k] = open(r.v, `${s.id}:${r.k}`); } catch { /* unreadable row: leave Studio on defaults */ } }
-  const boot = JSON.stringify({ site: SITE_NAME, user: s.display, admin: !!s.is_admin, csrf: s.csrf, keys: STATE_KEYS, saved, idleMin: IDLE_MIN })
+  const boot = JSON.stringify({ site: SITE_NAME, user: s.display, admin: !!s.is_admin, csrf: s.csrf, keys: STATE_KEYS, saved, idleMin: IDLE_MIN, testOrgs: TESTORGS.length })
     .replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const nonce = crypto.randomBytes(16).toString("base64");
   const inject = `<script nonce="${nonce}">window.__STUDIO_BOOT__=${boot};\n${SHIM}</script>`;
@@ -422,6 +441,10 @@ async function handle(req, res) {
 
   if (p === "/" && req.method === "GET") return serveStudio(res, s);
 
+  if (p === "/api/testorgs" && req.method === "GET") {
+    audit("testorgs_loaded", { user: s, ip });
+    return send(res, 200, TESTORGS_JSON, "application/json");
+  }
   if (p === "/api/state" && req.method === "PUT") {
     if (!csrfOk(req.headers["x-csrf"])) return send(res, 403, '{"error":"csrf"}', "application/json");
     let body;

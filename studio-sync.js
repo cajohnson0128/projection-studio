@@ -76,7 +76,39 @@
       e.preventDefault();
       flush().finally(function () { keys.forEach(function (k) { rawRemove.call(LS, k); }); HTMLFormElement.prototype.submit.call(out); });
     });
-    bar.appendChild(who); bar.appendChild(statusEl); bar.appendChild(pw);
+    bar.appendChild(who); bar.appendChild(statusEl);
+    // 6. Test organizations from public filings, added to this user's client list on request.
+    if (B.testOrgs > 0) {
+      var tb = document.createElement("button"); tb.type = "button";
+      tb.textContent = "Load test organizations (" + B.testOrgs + ")";
+      tb.title = "Adds " + B.testOrgs + " TEST cases built from public filings to your client list. Clients you already have are not changed.";
+      tb.style.cssText = "font:inherit;padding:3px 10px;border:1px solid #b8c1cb;border-radius:5px;background:#fff;cursor:pointer";
+      tb.addEventListener("click", function () {
+        // The Studio declares IAM with const, so it is a global name but not a window property.
+        var I = typeof IAM !== "undefined" ? IAM : null;
+        if (!I || !I.putClient || !I.clientList) { tmsg.textContent = "The Studio hasn't finished loading. Try again in a moment."; return; }
+        tb.disabled = true; tmsg.textContent = "Loading test organizations…";
+        fetch("/api/testorgs", { credentials: "same-origin" }).then(function (r) {
+          if (!r.ok) throw 0; return r.json();
+        }).then(function (list) {
+          var have = {}; I.clientList().forEach(function (c) { have[c[0]] = 1; });
+          var added = 0, kept = 0;
+          list.forEach(function (j) {
+            if (have[j.key]) { kept++; return; }
+            I.putClient(j.key, j.data);
+            if (j.prop && I.propSet) I.propSet(j.key, j.prop);
+            added++;
+          });
+          tmsg.textContent = ("Added " + added + " test organization" + (added === 1 ? "" : "s") + (kept ? " (" + kept + " already in your list)" : "") + ". Open them from the client list.");
+          tmsg.style.color = "#0b5a3a";
+          if (location.hash !== "#clients") location.hash = "clients";
+        }).catch(function () { tmsg.textContent = "Couldn't load the test organizations. Check your connection and try again."; tmsg.style.color = "#a3261a"; })
+          .finally(function () { tb.disabled = false; });
+      });
+      var tmsg = document.createElement("span"); tmsg.setAttribute("aria-live", "polite");
+      bar.appendChild(tb); bar.appendChild(tmsg);
+    }
+    bar.appendChild(pw);
     if (B.admin) { var ad = document.createElement("a"); ad.href = "/admin"; ad.textContent = "Manage users"; ad.style.color = "#0b5a3a"; bar.appendChild(ad); }
     bar.appendChild(out);
     document.body.insertBefore(bar, document.body.firstChild);

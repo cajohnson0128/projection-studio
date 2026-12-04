@@ -49,6 +49,14 @@ at `/data`. Render provides HTTPS, generates `DATA_KEY`, and snapshots the disk 
 In Render: New > Blueprint > pick this repository > enter `ADMIN_USERNAME`,
 `ADMIN_PASSWORD`, `ADMIN_DISPLAY` > Apply.
 
+## Test organizations
+`testorgs/` holds saved-client files for real organizations built only from public filings
+(audits, 10-Ks, ACFRs). Each name is marked TEST. Andy Johnson approved them for the website on
+2026-12-03 ("All of the data you found is publicly available and they are not my clients").
+Signed-in users see a "Load test organizations" button that adds them to their own client list
+(existing clients are never changed). They are not part of the Studio build. To update, replace
+the files and redeploy.
+
 ## Needs sign-off before real client data
 1. Information Security: outside hosting of client financials, vendor review of the host
    (Render publishes a SOC 2 Type II report), data location (US, Virginia).
