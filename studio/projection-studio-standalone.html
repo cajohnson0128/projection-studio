@@ -4393,7 +4393,7 @@ function route(){window.renum();let v=(location.hash||"#decide").slice(1);if(!FI
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===vid));
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  requestAnimationFrame(()=>["s1","s2","t1","t2","m1","p-s1","p-s2"].forEach(i=>{const s=document.getElementById(i);s&&s._draw&&s._draw()}))}
-document.getElementById("module").addEventListener("change",e=>{location.hash=e.target.value==="fin"&&IAM.info(S.client)&&(IAM.info(S.client).kind==="insco"||IAM.info(S.client).ins)?"i-decide":e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
+document.getElementById("module").addEventListener("change",e=>{location.hash=(()=>{try{const c=IAM.client&&IAM.client(),x=c&&IAM.info(c);return e.target.value==="fin"&&x&&(x.kind==="insco"||x.ins)}catch(z){return false}})()?"i-decide":e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
 window.addEventListener("hashchange",route);route();
 }
 </script>
