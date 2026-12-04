@@ -174,7 +174,50 @@ svg text[fill="#8A97A3"],svg text[fill="#8a97a3"]{fill:#5F6B76}
  table.gt{display:block;overflow-x:auto;max-width:100%}
  .r .bar{margin-right:58px}
 }
-</style><script>function KMg(v){const a=Math.abs(v),s=v<0?"−":"";return a<.5?"$0":s+(a>=1000?"$"+(a/1000).toFixed(a>=100000?0:1)+"M":"$"+Math.round(a)+"K")}</script></head>
+</style><script>function KMg(v){const a=Math.abs(v),s=v<0?"−":"";return a<.5?"$0":s+(a>=1000?"$"+(a/1000).toFixed(a>=100000?0:1)+"M":"$"+Math.round(a)+"K")}</script><style>/*ux-pass*/
+/* desktop: every step tab visible (wraps to a second row instead of hiding past the edge) */
+@media(min-width:601px){nav.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}}
+.tabsel{display:none}
+/* segmented controls: options wrap to a new line instead of being cut off */
+.seg{display:flex!important;flex-wrap:wrap;gap:1px;background:var(--line)}
+.seg button{flex:1 1 auto;border-left:0!important;min-width:max-content}
+/* wide tables: a soft shadow at the edge shows there is more to scroll to */
+.scroll,table.gt,.panel.scroll{background:linear-gradient(90deg,var(--panel,#fff) 30%,rgba(255,255,255,0)) left/36px 100% no-repeat local,linear-gradient(270deg,var(--panel,#fff) 30%,rgba(255,255,255,0)) right/36px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(20,48,74,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(20,48,74,.22),transparent) right/12px 100% no-repeat scroll,var(--panel,#fff)}
+.wsteps{flex-wrap:wrap}.wsteps button{min-width:max-content}
+@media(max-width:600px){
+ /* steps become one clear menu showing where you are */
+ nav.tabs{display:none!important}
+ .tabsel:not([hidden]){display:block;width:calc(100% - 24px);margin:8px 12px 4px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--cobt);font:700 16px "Open Sans",sans-serif}
+ /* compact header: brand, name, then module and client side by side */
+ header.strip{padding-top:10px;padding-bottom:10px}
+ header.strip .brand{font-size:12px}
+ header.strip .pname{font-size:17px;line-height:1.25}
+ header.strip .who{display:grid!important;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:6px}
+ header.strip .who>span:not(.proto){display:contents}
+ header.strip .who label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ header.strip .who select{width:100%;min-width:0;min-height:44px}
+ header.strip .who .proto{justify-self:start;align-self:center;font-size:12px;white-space:nowrap;padding:4px 8px}
+ /* client list as cards */
+ table:has(tr.dbr) thead{display:none}
+ tr.dbr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+ tr.dbr td{border:0;padding:1px 0;text-align:left!important;white-space:normal}
+ tr.dbr td:first-child{grid-column:1/-1;font-size:16px}
+ tr.dbr td:nth-child(3)::before{content:"Audit "}tr.dbr td:nth-child(4)::before{content:"Revenue "}tr.dbr td:nth-child(5)::before{content:"Portfolio "}tr.dbr td:nth-child(6)::before{content:"Days cash "}tr.dbr td:nth-child(9)::before{content:"Updated "}
+ tr.dbr td::before{color:var(--mute);font-size:13px}
+}
+</style>
+<script>(function(){
+function build(){document.querySelectorAll("nav.tabs").forEach(function(n){var s=n.nextElementSibling;
+ if(!s||!s.classList.contains("tabsel")){s=document.createElement("select");s.className="tabsel";s.setAttribute("aria-label",(n.getAttribute("aria-label")||"Steps")+": go to");s.addEventListener("change",function(){location.hash=s.value});n.after(s)}
+ var L=[].slice.call(n.querySelectorAll("a")).filter(function(a){return !a.hidden&&getComputedStyle(a).display!=="none"});
+ var h=L.map(function(a){return '<option value="'+a.getAttribute("href")+'">'+a.textContent.replace(/</g,"&lt;")+"</option>"}).join("");
+ if(s.__h!==h){s.innerHTML=h;s.__h=h}
+ var c=L.filter(function(a){return a.getAttribute("aria-current")==="page"})[0];if(c&&s.value!==c.getAttribute("href"))s.value=c.getAttribute("href");
+ if(s.hidden!==n.hidden)s.hidden=n.hidden})}
+var t;function soon(){clearTimeout(t);t=setTimeout(build,40)}
+addEventListener("hashchange",soon);document.addEventListener("change",function(e){if(e.target&&(e.target.id==="module"||e.target.id==="client"))soon()});
+function watch(){build();var mo=new MutationObserver(soon);document.querySelectorAll("nav.tabs").forEach(function(n){mo.observe(n,{subtree:true,attributes:true,attributeFilter:["hidden","aria-current","class"]})});mo.observe(document.body,{attributes:true,attributeFilter:["class"]})}
+document.readyState==="loading"?document.addEventListener("DOMContentLoaded",watch):watch()})();</script></head>
 <body>
 <header class="strip">
   <h1><span class="brand">First Citizens Wealth · Institutional Asset Management</span><span class="pname">Institutional Enterprise Risk &amp; Financial Consulting</span></h1>
@@ -2064,7 +2107,7 @@ function renderDB(){const q=($("db-q").value||"").trim().toLowerCase(),sec=$("db
  let R=DBC.filter(r=>(!sec||r.sec===sec)&&(!fl||(fl==="breach"?r.breach||r.rbreach:fl==="ok"?!(r.breach||r.rbreach):r.ips))&&(!q||[r.n,r.kind,r.rm,r.tags,{fp:"for-profit",np:"not-for-profit nonprofit",gov:"government municipal"}[r.sec]].join(" ").toLowerCase().includes(q)));
  R.sort((a,b)=>so==="name"?a.n.localeCompare(b.n):so==="upd"?String(b.upd).localeCompare(String(a.upd)):(b[so]||0)-(a[so]||0));
  $("db-head").textContent=`Clients: ${R.length} of ${DBC.length}`;$("db-where").textContent=SAVEWHERE().replace("Saved","Clients are saved");
- $("db-tab").innerHTML=`<thead><tr><th>Client</th><th>Type</th><th>Latest audit</th><th>Revenue</th><th>Portfolio</th><th>Operating days cash, Y1</th><th>Status</th><th>Relationship manager / tags</th><th>Updated</th></tr></thead><tbody>${R.map(r=>`<tr class="dbr" data-k="${esc(r.k)}" tabindex="0" style="cursor:pointer"><td><b>${esc(r.n)}</b>${r.k===S.client?' <span class="lock">open</span>':""}</td><td>${esc(r.kind||({fp:"For-profit",np:"Not-for-profit",gov:"Government"})[r.sec]||"")}</td><td>${r.fy?"FY"+r.fy:"–"}${D[r.k]&&D[r.k].quick?' <span class="lock">Quick review</span>':""}</td><td>${r.rev!=null?K(r.rev):"–"}</td><td>${r.port!=null?K(r.port):"–"}</td><td>${r.days!=null?Math.round(r.days):"–"}</td><td>${r.err?"–":r.breach?`<b class="badt">Breach FY${r.breach}</b>`:r.rbreach?`<b class="badt">Recommended breaches FY${r.rbreach}</b>`:'<b class="okt">OK</b>'}${r.ips?'<br><b class="badt">Policy limit</b>':""}</td><td>${esc([r.rm,r.tags].filter(Boolean).join(" · ")||"–")}</td><td>${r.upd?esc(new Date(r.upd).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):"–"}${r.ver?`<br><small>${r.ver} version${r.ver>1?"s":""}</small>`:""}</td></tr>`).join("")||`<tr><td colspan="9">No clients match.</td></tr>`}</tbody>`;
+ $("db-tab").innerHTML=`<thead><tr><th>Client</th><th>Type</th><th>Latest audit</th><th>Revenue</th><th>Portfolio</th><th>Operating days cash, Y1</th><th>Status</th><th>Relationship manager / tags</th><th>Updated</th></tr></thead><tbody>${R.map(r=>`<tr class="dbr" data-k="${esc(r.k)}" tabindex="0" style="cursor:pointer"><td><b>${esc(r.n)}</b>${r.k===S.client?' <span class="lock">open</span>':""}</td><td>${esc(r.kind||({fp:"For-profit",np:"Not-for-profit",gov:"Government"})[r.sec]||"")}</td><td>${r.fy?"FY"+r.fy:"–"}${D[r.k]&&D[r.k].quick?' <span class="lock">Quick review</span>':""}</td><td>${r.rev!=null?KMg(r.rev):"–"}</td><td>${r.port!=null?KMg(r.port):"–"}</td><td>${r.days!=null?Math.round(r.days):"–"}</td><td>${r.err?"–":r.breach?`<b class="badt">Breach FY${r.breach}</b>`:r.rbreach?`<b class="badt">Recommended breaches FY${r.rbreach}</b>`:'<b class="okt">OK</b>'}${r.ips?'<br><b class="badt">Policy limit</b>':""}</td><td>${esc([r.rm,r.tags].filter(Boolean).join(" · ")||"–")}</td><td>${r.upd?esc(new Date(r.upd).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})):"–"}${r.ver?`<br><small>${r.ver} version${r.ver>1?"s":""}</small>`:""}</td></tr>`).join("")||`<tr><td colspan="9">No clients match.</td></tr>`}</tbody>`;
  $("db-note").textContent="Status uses the scenario, shocks and settings currently chosen on the Decision view. Click a client to open it in both modules."}
 function renderClientExtras(M,D2){const d=M.d,box=$("cc-extra");let h="";
  $("cc-opts").innerHTML=OPTS.map(([k,n])=>`<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-opt="${k}"${opt(d,k)?" checked":""} style="width:20px;height:20px"> ${esc(n)}</label>`).join("");
