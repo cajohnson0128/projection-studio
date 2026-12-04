@@ -96,6 +96,8 @@
           list.forEach(function (j) {
             if (have[j.key]) { kept++; return; }
             I.putClient(j.key, j.data);
+            // Linked records (captive, foundation) travel with the client under their own keys.
+            if (j.linked) Object.keys(j.linked).forEach(function (x) { if (!have[x]) { I.putClient(x, j.linked[x]); have[x] = 1; } });
             if (j.prop && I.propSet) I.propSet(j.key, j.prop);
             added++;
           });

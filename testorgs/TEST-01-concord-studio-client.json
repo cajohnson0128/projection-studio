@@ -1,0 +1,1232 @@
+{
+ "kind": "iam-projection-studio-client",
+ "ver": 1,
+ "saved": "2026-12-04T05:44:33.463Z",
+ "key": "cmx8k5w25",
+ "data": {
+  "name": "Concord Hospital (TEST, public audit)",
+  "custom": true,
+  "type": "np",
+  "kind": "hosp",
+  "yrs": [
+   2024,
+   2025
+  ],
+  "core": [
+   802182,
+   867197
+  ],
+  "gifts": [
+   1771,
+   4320
+  ],
+  "other": [
+   28762,
+   30107
+  ],
+  "direct": [
+   728564,
+   799041
+  ],
+  "admin": [
+   71155,
+   68912
+  ],
+  "port": 594678,
+  "res": 123584,
+  "noncash": 27231,
+  "capex": 39726,
+  "principal": 4521,
+  "interest": 4165,
+  "hist": {
+   "taxexp": null,
+   "charity": [
+    4069,
+    4155
+   ],
+   "pinc": [
+    13616,
+    15021
+   ],
+   "pgain": [
+    80279,
+    57213
+   ],
+   "port": [
+    493697,
+    594678
+   ],
+   "cash": [
+    52551,
+    54022
+   ],
+   "res": [
+    141178,
+    123584
+   ],
+   "ar": [
+    90064,
+    110066
+   ],
+   "inv": null,
+   "ap": [
+    49136,
+    62132
+   ],
+   "defrev": null,
+   "ca": [
+    250243,
+    255458
+   ],
+   "cl": [
+    187344,
+    208128
+   ],
+   "ppe": [
+    193653,
+    212382
+   ],
+   "ta": [
+    1137862,
+    1302416
+   ],
+   "tl": [
+    400651,
+    424739
+   ],
+   "debt": [
+    144788,
+    145721
+   ],
+   "npl": null,
+   "opeb": null,
+   "fb": null,
+   "na": [
+    737211,
+    877677
+   ],
+   "una": [
+    685078,
+    823572
+   ],
+   "rna": [
+    52133,
+    54105
+   ],
+   "pna": [
+    26060,
+    26262
+   ],
+   "noncash": [
+    29167,
+    27231
+   ],
+   "capex": [
+    20789,
+    39726
+   ],
+   "principal": [
+    6143,
+    4521
+   ],
+   "odist": null,
+   "interest": [
+    4328,
+    4165
+   ]
+  },
+  "spend": {
+   "rule": "income",
+   "pct": 0.045
+  },
+  "pools": [
+   {
+    "id": "qmx8k5w25xq9",
+    "n": "Donor-restricted endowment (perpetual)",
+    "type": "restr",
+    "bal": 26262,
+    "fee": 0,
+    "cur": "bal",
+    "rec": "bal",
+    "op": false,
+    "avail": false,
+    "recv": false,
+    "liq": 0.5,
+    "payout": 0,
+    "pk": "endow",
+    "ent": "self",
+    "restr": "Perpetual; 5% of 12-quarter average",
+    "mtier": "restricted",
+    "tier": "rx",
+    "recAuto": "bal",
+    "curUnk": 1,
+    "curSeed": "bal"
+   },
+   {
+    "id": "qmx8k5w26ium",
+    "n": "Purpose- and time-restricted gifts",
+    "type": "restr",
+    "bal": 15885,
+    "fee": 0,
+    "cur": "bal",
+    "rec": "itfi",
+    "op": false,
+    "avail": false,
+    "recv": false,
+    "liq": 0.5,
+    "payout": 0,
+    "pk": "temp",
+    "ent": "self",
+    "mtier": "restricted",
+    "tier": "rx",
+    "recAuto": "itfi",
+    "curUnk": 1,
+    "curSeed": "bal"
+   },
+   {
+    "id": "qmx8k5w26zpp",
+    "n": "Trusts administered by others",
+    "type": "restr",
+    "bal": 11958,
+    "fee": 0,
+    "cur": "bal",
+    "rec": "stfi",
+    "op": false,
+    "avail": false,
+    "recv": false,
+    "liq": 0.5,
+    "payout": 0,
+    "pk": "trustee",
+    "ent": "self",
+    "mtier": "restricted",
+    "tier": "rx",
+    "recAuto": "stfi",
+    "curUnk": 1,
+    "curSeed": "bal"
+   },
+   {
+    "id": "qmx8k5w26l65",
+    "n": "Workers compensation trust",
+    "type": "other",
+    "bal": 3427,
+    "fee": 0,
+    "cur": "core",
+    "rec": "itfi",
+    "op": false,
+    "avail": false,
+    "recv": false,
+    "liq": 0.8,
+    "payout": 0,
+    "pk": "selfins",
+    "ent": "self",
+    "mtier": "insurance",
+    "tier": "rx",
+    "recAuto": "itfi",
+    "curUnk": 1,
+    "curSeed": "core"
+   },
+   {
+    "id": "qmx8k5w26gqh",
+    "n": "Retirement Plan for Employees of Concord Hospital",
+    "type": "pens",
+    "bal": 448424,
+    "fee": 0,
+    "cur": "bal",
+    "rec": "core",
+    "op": false,
+    "avail": false,
+    "recv": false,
+    "liq": 0.3,
+    "payout": 0,
+    "pk": "pens",
+    "ent": "self",
+    "mtier": "pension",
+    "tier": "rx",
+    "recAuto": "core",
+    "curUnk": 1,
+    "curSeed": "bal"
+   }
+  ],
+  "pen": {
+   "name": "Retirement Plan for Employees of Concord Hospital",
+   "A": 448424,
+   "L": 362895,
+   "status": "closed",
+   "tgt": 1,
+   "cpol": "plan",
+   "fromMap": true,
+   "ports": [
+    {
+     "n": "Current",
+     "w": {
+      "eq": 0.7,
+      "alt": 0.1,
+      "core": 0.19,
+      "ldc": 0,
+      "ldg": 0,
+      "cash": 0.01
+     }
+    },
+    {
+     "n": "Recommended",
+     "w": {
+      "eq": 0.2,
+      "alt": 0.05,
+      "core": 0.2,
+      "ldc": 0.35,
+      "ldg": 0.15,
+      "cash": 0.05
+     }
+    },
+    {
+     "n": "Glide path",
+     "glide": 1
+    }
+   ],
+   "gp": [
+    [
+     0.8,
+     0.3
+    ],
+    [
+     0.85,
+     0.4
+    ],
+    [
+     0.9,
+     0.5
+    ],
+    [
+     0.95,
+     0.6
+    ],
+    [
+     1,
+     0.7
+    ],
+    [
+     1.05,
+     0.8
+    ],
+    [
+     1.1,
+     0.9
+    ]
+   ],
+   "asof": "2025-09-30",
+   "dr": 0.0591,
+   "dur": 10,
+   "ben": 30760,
+   "beng": 0.01,
+   "sc": 12001,
+   "scg": 0.03,
+   "c1": 5000,
+   "cg": 0,
+   "hz": 10
+  },
+  "grantAmt": 22338,
+  "tiers": {
+   "stress": "gfc3"
+  },
+  "ips": {},
+  "created": "2026-12-04T05:43:43.836Z",
+  "updated": "2026-12-04T05:44:31.773Z",
+  "omSeen": true,
+  "ents": [
+   {
+    "id": "emx8k6mhq",
+    "n": "Self-insurance escrows and construction funds",
+    "kind": "cap",
+    "key": "cmx8k6mfp4d9"
+   }
+  ],
+  "deckAt": "2026-12-04T05:44:31.773Z"
+ },
+ "linked": {
+  "cmx8k6mfp4d9": {
+   "name": "Concord Hospital Insurance Group, LLC (CHIG)",
+   "custom": true,
+   "type": "fp",
+   "kind": "insco",
+   "yrs": [
+    2025
+   ],
+   "core": [
+    6000
+   ],
+   "gifts": [
+    0
+   ],
+   "other": [
+    0
+   ],
+   "direct": [
+    5400
+   ],
+   "admin": [
+    0
+   ],
+   "port": 45238,
+   "res": 0,
+   "noncash": 0,
+   "capex": 0,
+   "principal": 0,
+   "interest": 0,
+   "hist": {
+    "port": [
+     45238
+    ],
+    "res": [
+     0
+    ],
+    "debt": null
+   },
+   "about": "Insurance company: its build-out is the insurance review steps above. The Financial forecast here treats premium as revenue and claims and expenses as costs, a rough view only.",
+   "ins": {
+    "name": "Concord Hospital Insurance Group, LLC (CHIG)",
+    "type": "sp",
+    "asof": "2025-09-30",
+    "psmax": 3,
+    "dev": 0.1,
+    "tax": 0.21,
+    "divrule": "approval",
+    "rbcT": 3,
+    "dtol": 1.5,
+    "pmax": 0.05,
+    "mk": "g08",
+    "dr": 0.04,
+    "hz": 5,
+    "pat": "lt",
+    "cv": 0.25,
+    "ports": [
+     {
+      "n": "Current",
+      "w": {
+       "cash": 0.15,
+       "short": 0.1,
+       "core": 0.45,
+       "muni": 0,
+       "crd": 0.1,
+       "hy": 0,
+       "eq": 0.2,
+       "alt": 0
+      }
+     },
+     {
+      "n": "Recommended",
+      "w": {
+       "cash": 0.05,
+       "short": 0.3,
+       "core": 0.2,
+       "muni": 0.1,
+       "crd": 0.15,
+       "hy": 0.05,
+       "eq": 0.15,
+       "alt": 0
+      }
+     }
+    ],
+    "A": 45238,
+    "parent": "cmx8k5w25",
+    "dom": "Vermont",
+    "R": 17173,
+    "UPR": 0,
+    "OL": 0,
+    "npw": 6000,
+    "g": 0.03,
+    "lr": 0.75,
+    "er": 0.15,
+    "ret": 3000
+   },
+   "created": "2026-12-04T05:44:17.941Z",
+   "updated": "2026-12-04T05:44:23.355Z",
+   "tiers": {
+    "stress": "gfc3"
+   },
+   "ips": {}
+  }
+ },
+ "S": {
+  "case": "base",
+  "floor": 90,
+  "capex": null,
+  "share": null,
+  "shock": 100,
+  "basis": "trend",
+  "win": 3,
+  "psrc": "linked",
+  "bshock": 0,
+  "horizon": 5,
+  "detail": false,
+  "meth": "studio",
+  "sweep": 120,
+  "spend": "income",
+  "spct": 0.045,
+  "downShare": false,
+  "shk": {},
+  "shkc": {},
+  "hitYr": null
+ },
+ "P": [
+  {
+   "n": "Current",
+   "w": {
+    "eq": 0.5,
+    "bd": 0.4,
+    "cs": 0.1
+   },
+   "stress": -0.16
+  },
+  {
+   "n": "Growth alternative",
+   "w": {
+    "eq": 0.7,
+    "bd": 0.25,
+    "cs": 0.05
+   },
+   "stress": -0.24
+  },
+  {
+   "n": "Income alternative",
+   "w": {
+    "eq": 0.25,
+    "bd": 0.65,
+    "cs": 0.1
+   },
+   "stress": -0.08
+  }
+ ],
+ "prop": {
+  "cmp": 1,
+  "cma": "fc",
+  "W": [
+   [
+    0.2375,
+    0.2375,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.0705,
+    0.0705,
+    0,
+    0.37,
+    0,
+    0.014,
+    0,
+    0,
+    0
+   ],
+   [
+    0.205,
+    0.155,
+    0.03,
+    0.03,
+    0.02,
+    0.02,
+    0.08,
+    0.04,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.03,
+    0,
+    0.13,
+    0.1,
+    0.03,
+    0,
+    0.02,
+    0.04,
+    0.03,
+    0.03,
+    0.01,
+    0
+   ],
+   [
+    0.15,
+    0.15,
+    0.015,
+    0.015,
+    0.005,
+    0.005,
+    0.06,
+    0.02,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.02,
+    0,
+    0.29,
+    0.12,
+    0.05,
+    0,
+    0.01,
+    0.08,
+    0.01,
+    0,
+    0,
+    0
+   ],
+   [
+    0.245,
+    0.165,
+    0.035,
+    0.035,
+    0.03,
+    0.03,
+    0.09,
+    0.06,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.04,
+    0,
+    0.08,
+    0.07,
+    0.02,
+    0,
+    0.01,
+    0.01,
+    0.03,
+    0.04,
+    0.01,
+    0
+   ]
+  ],
+  "H": {
+   "stmt": 594678000,
+   "rows": []
+  },
+  "FEE": [
+   0.0004,
+   0.0004,
+   0.0005,
+   0.0005,
+   0.0006,
+   0.0006,
+   0.0007,
+   0.001,
+   0.0012,
+   0.0012,
+   0.0014,
+   0.004,
+   0.004,
+   0.0045,
+   0.004,
+   0.0045,
+   0.0004,
+   0.002,
+   0.0025,
+   0.009,
+   0.009,
+   0.001,
+   0.0125,
+   0.015,
+   0.012
+  ],
+  "stash": {
+   "wb": {
+    "W": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0.15,
+      0.11,
+      0.1,
+      0.06,
+      0.04,
+      0.08,
+      0.04,
+      0.05,
+      0.05,
+      0.02,
+      0.1,
+      0.03,
+      0.03,
+      0.01,
+      0.03,
+      0.03,
+      0.01,
+      0.02,
+      0.04,
+      0
+     ],
+     [
+      0.1,
+      0.1,
+      0.1,
+      0.03,
+      0.01,
+      0.06,
+      0.02,
+      0.12,
+      0.1,
+      0.04,
+      0.12,
+      0.02,
+      0.05,
+      0.03,
+      0.01,
+      0,
+      0,
+      0.01,
+      0.08,
+      0
+     ],
+     [
+      0.18,
+      0.13,
+      0.1,
+      0.07,
+      0.06,
+      0.09,
+      0.06,
+      0.03,
+      0.03,
+      0.01,
+      0.07,
+      0.04,
+      0.02,
+      0.01,
+      0.03,
+      0.04,
+      0.01,
+      0.01,
+      0.01,
+      0
+     ]
+    ],
+    "H": {
+     "stmt": 594678000,
+     "rows": []
+    },
+    "FEE": [
+     0.0004,
+     0.0003,
+     0.0004,
+     0.0005,
+     0.0006,
+     0.0007,
+     0.001,
+     0.0004,
+     0.0005,
+     0.0004,
+     0.002,
+     0.004,
+     0.0025,
+     0.003,
+     0.0125,
+     0.015,
+     0.012,
+     0.009,
+     0.001
+    ]
+   }
+  },
+  "P": {
+   "start": "2026-09-30",
+   "lead": 2,
+   "lag": 2,
+   "cut": 0.25,
+   "funds": [],
+   "flows": [],
+   "opts": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "basis": "weights",
+  "firmV": 0,
+  "curw": {
+   "on": true,
+   "eq": 47.5,
+   "fi": 14.1,
+   "cs": 1.4,
+   "al": 37,
+   "val": 594678000,
+   "src": "Broad weights entered at intake (estimate); holdings, managers and fees not entered."
+  },
+  "HR": {
+   "stmt": null,
+   "rows": [
+    {
+     "id": "",
+     "desc": "FCB U.S. Core Equity SMA",
+     "type": "SMA",
+     "mv": 201595842,
+     "er": 0,
+     "erSrc": "slide",
+     "slideEr": 0,
+     "sl": "BL:LC",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Large Cap Core\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Large Cap Core",
+     "tgt": 0.33899999999999997,
+     "bench": "Russell 1000",
+     "role": "Core equity / active factor design"
+    },
+    {
+     "id": "IWY",
+     "desc": "iShares Large Cap Top 200 Growth ETF",
+     "type": "ETF",
+     "mv": 26760510,
+     "er": 0.002,
+     "erSrc": "sec",
+     "slideEr": 0.0023,
+     "sl": "FC-LCG",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Large Cap Growth\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Large Cap Growth",
+     "tgt": 0.045,
+     "bench": "Russell 1000",
+     "role": "Tactical style diversification"
+    },
+    {
+     "id": "IWX",
+     "desc": "iShares Large Cap Top 200 Value ETF",
+     "type": "ETF",
+     "mv": 8920170,
+     "er": 0.002,
+     "erSrc": "sec",
+     "slideEr": 0.0023,
+     "sl": "FC-LCV",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Large Cap Value\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Large Cap Value",
+     "tgt": 0.015,
+     "bench": "Russell 1000",
+     "role": "Tactical style diversification"
+    },
+    {
+     "id": "IWP",
+     "desc": "iShares Russell Midcap Growth ETF",
+     "type": "ETF",
+     "mv": 2973390,
+     "er": 0.0023,
+     "erSrc": "sec",
+     "slideEr": 0.002,
+     "sl": "FC-MCG",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Mid Cap Growth\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Mid Cap Growth",
+     "tgt": 0.005,
+     "bench": "Russell 1000",
+     "role": "Tactical style diversification"
+    },
+    {
+     "id": "IWS",
+     "desc": "iShares Russell Midcap Value ETF",
+     "type": "ETF",
+     "mv": 8920170,
+     "er": 0.0023,
+     "erSrc": "sec",
+     "slideEr": 0.002,
+     "sl": "FC-MCV",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Mid Cap Value\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Mid Cap Value",
+     "tgt": 0.015,
+     "bench": "Russell 1000",
+     "role": "Tactical style diversification"
+    },
+    {
+     "id": "WBSIX",
+     "desc": "William Blair Small Growth Fund",
+     "type": "Mutual fund",
+     "mv": 4162746,
+     "er": 0.009899999999999999,
+     "erSrc": "sec",
+     "slideEr": 0.009899999999999999,
+     "sl": "FC-SCG",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Small Cap Growth\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Small Cap Growth",
+     "tgt": 0.006999999999999999,
+     "bench": "Russell 2000",
+     "role": "Quality growth"
+    },
+    {
+     "id": "ORSIX",
+     "desc": "North Square Dynamic Small Cap Fund",
+     "type": "Mutual fund",
+     "mv": 5352102,
+     "er": 0.009899999999999999,
+     "erSrc": "sec",
+     "slideEr": 0.009899999999999999,
+     "sl": "BL:SC",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Small Cap Core\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Small Cap Core",
+     "tgt": 0.009000000000000001,
+     "bench": "Russell 2000",
+     "role": "Behavioral alpha"
+    },
+    {
+     "id": "AVUV",
+     "desc": "Avantis Small Cap Value Fund",
+     "type": "ETF",
+     "mv": 4162746,
+     "er": 0.0025,
+     "erSrc": "sec",
+     "slideEr": 0.0025,
+     "sl": "FC-SCV",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Small Cap Value\""
+     },
+     "grp": "Growth",
+     "ac": "U.S. Small Cap Value",
+     "tgt": 0.006999999999999999,
+     "bench": "Russell 2000",
+     "role": "Value & profitability"
+    },
+    {
+     "id": "BROKX",
+     "desc": "BlackRock Advantage Intl Fund",
+     "type": "Mutual fund",
+     "mv": 68982648,
+     "er": 0.0045000000000000005,
+     "erSrc": "sec",
+     "slideEr": 0.0045000000000000005,
+     "sl": "FC-IDE",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Intl Developed Core\""
+     },
+     "grp": "Growth",
+     "ac": "Intl Developed Core",
+     "tgt": 0.11599999999999999,
+     "bench": "MSCI EAFE",
+     "role": "Diversified core"
+    },
+    {
+     "id": "HILDX",
+     "desc": "Hartford Intl Value Fund",
+     "type": "Mutual fund",
+     "mv": 12488238,
+     "er": 0.0079,
+     "erSrc": "sec",
+     "slideEr": 0.0079,
+     "sl": "FC-IDE",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Intl Developed Value\""
+     },
+     "grp": "Growth",
+     "ac": "Intl Developed Value",
+     "tgt": 0.021,
+     "bench": "MSCI EAFE",
+     "role": "Contrarian opportunities"
+    },
+    {
+     "id": "DFIS",
+     "desc": "DFA Intl Small Cap",
+     "type": "ETF",
+     "mv": 7730814,
+     "er": 0.0039000000000000003,
+     "erSrc": "sec",
+     "slideEr": 0.0039000000000000003,
+     "sl": "FC-XSC",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Intl Developed Small Cap\""
+     },
+     "grp": "Growth",
+     "ac": "Intl Developed Small Cap",
+     "tgt": 0.013000000000000001,
+     "bench": "MSCI EAFE",
+     "role": "International economic sensitivity"
+    },
+    {
+     "id": "DRIOX",
+     "desc": "Driehaus Intl Small Cap Fund",
+     "type": "Mutual fund",
+     "mv": 2378712,
+     "er": 0.011399999999999999,
+     "erSrc": "sec",
+     "slideEr": 0.0115,
+     "sl": "FC-XSC",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Intl Developed Small Cap\""
+     },
+     "grp": "Growth",
+     "ac": "Intl Developed Small Cap",
+     "tgt": 0.004,
+     "bench": "MSCI EAFE",
+     "role": "International growth opportunities"
+    },
+    {
+     "id": "GERUX",
+     "desc": "Goldman Sachs EM Insights Fund",
+     "type": "Mutual fund",
+     "mv": 14866950,
+     "er": 0.0096,
+     "erSrc": "sec",
+     "slideEr": 0.0096,
+     "sl": "FC-EME",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Emerging Markets Core\""
+     },
+     "grp": "Growth",
+     "ac": "Emerging Markets Core",
+     "tgt": 0.025,
+     "bench": "MSCI EM",
+     "role": "Diversified core / multi-factor"
+    },
+    {
+     "id": "ARMIX",
+     "desc": "ARGA EM Equity Fund",
+     "type": "Mutual fund",
+     "mv": 5946780,
+     "er": 0.008199999999999999,
+     "erSrc": "sec",
+     "slideEr": 0.0084,
+     "sl": "FC-EME",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Emerging Markets Value\""
+     },
+     "grp": "Growth",
+     "ac": "Emerging Markets Value",
+     "tgt": 0.01,
+     "bench": "MSCI EM",
+     "role": "Contrarian opportunities"
+    },
+    {
+     "id": "DIEMX",
+     "desc": "Driehaus EM Growth Equity Fund",
+     "type": "Mutual fund",
+     "mv": 8920170,
+     "er": 0.0091,
+     "erSrc": "sec",
+     "slideEr": 0.0098,
+     "sl": "FC-EME",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Emerging Markets Growth\""
+     },
+     "grp": "Growth",
+     "ac": "Emerging Markets Growth",
+     "tgt": 0.015,
+     "bench": "MSCI EM",
+     "role": "Growth inflection"
+    },
+    {
+     "id": "",
+     "desc": "FCB Intermediate G/C SMA",
+     "type": "SMA",
+     "mv": 172456620,
+     "er": 0,
+     "erSrc": "slide",
+     "slideEr": 0,
+     "sl": "BL:CORE",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"U.S. Fixed Income\""
+     },
+     "grp": "Risk reduction",
+     "ac": "U.S. Fixed Income",
+     "tgt": 0.29,
+     "bench": "Bloomberg Interm. G/C",
+     "role": "Risk reduction / interest rates"
+    },
+    {
+     "id": "FGTXX",
+     "desc": "Goldman Sachs Fin. Square Govt MMKT",
+     "type": "Cash",
+     "mv": 5946780,
+     "er": 0.0018,
+     "erSrc": "sec",
+     "slideEr": 0.0018,
+     "sl": "FC-CASH",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Cash\""
+     },
+     "grp": "Risk reduction",
+     "ac": "Cash",
+     "tgt": 0.01,
+     "bench": "FTSE 3M T-Bill",
+     "role": "Liquidity"
+    },
+    {
+     "id": "",
+     "desc": "StepStone SPRING • Venture / Growth Equity",
+     "type": "Private fund",
+     "mv": 21408408,
+     "er": 0.015,
+     "erSrc": "slide",
+     "slideEr": 0.015,
+     "sl": "PR-EQ",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Private Equity\""
+     },
+     "grp": "Private markets",
+     "ac": "Private Equity",
+     "tgt": 0.036000000000000004,
+     "bench": "CPI + 5%",
+     "role": "Long-term growth / innovation"
+    },
+    {
+     "id": "",
+     "desc": "Blue Owl OCIO • Direct Lending",
+     "type": "Private fund",
+     "mv": 11298882,
+     "er": 0.0125,
+     "erSrc": "slide",
+     "slideEr": 0.0125,
+     "sl": "PR-CR",
+     "ok": true,
+     "how": {
+      "src": "model",
+      "why": "slide asset class \"Private Debt\""
+     },
+     "grp": "Private markets",
+     "ac": "Private Debt",
+     "tgt": 0.019,
+     "bench": "FTSE 3M T-Bill",
+     "role": "Income / high yield credit"
+    }
+   ],
+   "asof": "2026-12-01",
+   "model": {
+    "name": "Permanent endowment strategic allocation",
+    "src": "First Citizens Wealth slide dated Dec 1, 2026. Expense ratios are from each fund's latest SEC prospectus filing. Where they differ from the slide: IWY and IWX 0.20% (slide 0.23%), IWP and IWS 0.23% (slide 0.20%), DRIOX 1.14% (slide 1.15%), ARMIX 0.82% (slide 0.84%), DIEMX 0.91% (slide 0.98%). BROKX (Class K) is 0.45% net of a fee waiver (gross 0.50%), as on the slide. SMAs and private funds have no public filing, so the slide's figures are used",
+    "arch": [
+     [
+      "Growth",
+      64.5
+     ],
+     [
+      "Risk reduction",
+      30
+     ],
+     [
+      "Private markets",
+      5.5
+     ]
+    ],
+    "side": [
+     [
+      "100%",
+      "Proposed portfolio"
+     ],
+     [
+      "62.9%",
+      "FCB SMAs, 0.00% strategy expense"
+     ],
+     [
+      "94.5%",
+      "Public markets + cash"
+     ]
+    ],
+    "sum": 100.1,
+    "val": 594678000
+   },
+   "adv": {
+    "has": "",
+    "how": "pct"
+   }
+  },
+  "rbasis": "holdings",
+  "HW": {
+   "step": 0,
+   "mode": "paste"
+  }
+ }
+}
