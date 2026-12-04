@@ -150,6 +150,7 @@ body.newc .flowbar{display:none}
 #om-box details.om-more{margin-top:14px}#om-box details.om-more>summary{cursor:pointer;padding:4px 0}#om-box details.om-more .note{font-weight:400}
 @media (max-width:700px){#om-box .om-li{padding:10px 12px 10px 22px}#om-box .om-li:before{left:10px}#om-box .om-n{flex-basis:100%}#om-box .om-v{text-align:left;min-width:0}#om-box .om-ch b{font-size:16px}#om-box .om-ed{grid-template-columns:1fr}#om-box .om-add select{max-width:100%}}
 @media (max-width:700px){.flowbar{padding:6px 12px;position:static}.flowbar .fb-dots{display:none}.flowbar .fb-nx .note{display:none}.flowbar .fb-list li{gap:8px}.flowbar .fb-s .note{display:block;font-size:12px}}
+.revback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 24px;background:#F6F1E7;border-bottom:1px solid var(--line);font-size:14px}.revback .note{margin:0}@media (max-width:700px){.revback{padding:8px 12px}}
 </style>
 <style>/*design-system*/
 /* links: brand ink with a gold underline, never browser blue */
@@ -223,7 +224,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wat
   <h1><span class="brand">First Citizens Wealth · Institutional Asset Management</span><span class="pname">Institutional Enterprise Risk &amp; Financial Consulting</span></h1>
   <div class="who">
     <label for="module">Module</label>
-    <select id="module"><option value="fin">Financial forecast</option><option value="prop">Portfolio proposal</option><option value="pen">Pension and retiree health review</option><option value="ins">Insurance company and captive review</option></select>
+    <select id="module"><option value="fin">Financial forecast</option><option value="prop">Portfolio proposal</option></select>
     <span><label for="client">Client</label> <select id="client"><option value="">No clients yet</option></select></span>
     <span class="proto">Prototype, not for client use</span>
   </div>
@@ -231,6 +232,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wat
 <nav class="tabs" data-m="fin" aria-label="Financial forecast steps">
   <a href="#clients">Clients</a><a href="#intake">New client</a><a href="#quick" id="q-nav" hidden>Quick review</a><a href="#orgmap">Organization map</a><a href="#decide">1 Decision view</a><a href="#charts">2 Client charts</a><a href="#inputs">3 Client financials</a><a href="#trends">4 Trends and growth</a><a href="#statements">5 Statements</a><a href="#metrics">6 Key metrics</a><a href="#debt" data-detail>7 Debt and covenants</a><a href="#sens">8 Sensitivity</a><a href="#portfolios">9 Portfolios</a><a href="#tiers">10 Liquidity tiers</a><a href="#assump">11 Assumptions</a><a href="#summary">12 Client summary</a>
 </nav>
+<div id="revback" class="revback" hidden></div>
 <nav class="tabs" data-m="ins" aria-label="Insurance review steps" hidden>
   <a href="#i-decide">1 Decision view</a><a href="#i-inputs">2 Company inputs</a><a href="#i-alloc">3 Portfolios and claims payout</a><a href="#i-shock">4 Claims and market shocks</a>
 </nav>
@@ -411,36 +413,36 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wat
 </section>
 
 <section id="v-n-decide" class="view">
-  <div class="finding"><p class="lock">Pension and retiree health review</p><h2 class="pen-name">Pension review</h2><p>Funded status, contributions and risk for the current portfolio and the alternatives.</p></div>
+  <div class="finding"><p class="lock">Pool review · pension and retiree health</p><h2 class="pen-name">Pension review</h2><p>Funded status, contributions and risk for the current portfolio and the alternatives.</p></div>
   <div id="pen-decide"></div>
 </section>
 <section id="v-n-inputs" class="view">
-  <div class="finding"><p class="lock">Pension and retiree health review</p><h2 class="pen-name">Pension review</h2><p>The plan as the actuary reports it.</p></div>
+  <div class="finding"><p class="lock">Pool review · pension and retiree health</p><h2 class="pen-name">Pension review</h2><p>The plan as the actuary reports it.</p></div>
   <div id="pen-inputs"></div>
 </section>
 <section id="v-n-alloc" class="view">
-  <div class="finding"><p class="lock">Pension and retiree health review</p><h2 class="pen-name">Pension review</h2><p>Current, recommended and glide-path portfolios.</p></div>
+  <div class="finding"><p class="lock">Pool review · pension and retiree health</p><h2 class="pen-name">Pension review</h2><p>Current, recommended and glide-path portfolios.</p></div>
   <div id="pen-alloc"></div>
 </section>
 <section id="v-n-risk" class="view">
-  <div class="finding"><p class="lock">Pension and retiree health review</p><h2 class="pen-name">Pension review</h2><p>Interest-rate hedge, surplus risk and one-year shocks.</p></div>
+  <div class="finding"><p class="lock">Pool review · pension and retiree health</p><h2 class="pen-name">Pension review</h2><p>Interest-rate hedge, surplus risk and one-year shocks.</p></div>
   <div id="pen-risk"></div>
 </section>
 
 <section id="v-i-decide" class="view">
-  <div class="finding"><p class="lock">Insurance company and captive review</p><h2 class="ins-name">Insurance company and captive review</h2><p>Surplus, liquidity and capital tests for the current portfolio and the alternatives.</p></div>
+  <div class="finding"><p class="lock">Insurance review</p><h2 class="ins-name">Insurance review</h2><p>Surplus, liquidity and capital tests for the current portfolio and the alternatives.</p></div>
   <div id="ins-decide"></div>
 </section>
 <section id="v-i-inputs" class="view">
-  <div class="finding"><p class="lock">Insurance company and captive review</p><h2 class="ins-name">Insurance company and captive review</h2><p>The company as its statutory statements report it.</p></div>
+  <div class="finding"><p class="lock">Insurance review</p><h2 class="ins-name">Insurance review</h2><p>The company as its statutory statements report it.</p></div>
   <div id="ins-inputs"></div>
 </section>
 <section id="v-i-alloc" class="view">
-  <div class="finding"><p class="lock">Insurance company and captive review</p><h2 class="ins-name">Insurance company and captive review</h2><p>Current and recommended portfolios against the claims they pay.</p></div>
+  <div class="finding"><p class="lock">Insurance review</p><h2 class="ins-name">Insurance review</h2><p>Current and recommended portfolios against the claims they pay.</p></div>
   <div id="ins-alloc"></div>
 </section>
 <section id="v-i-shock" class="view">
-  <div class="finding"><p class="lock">Insurance company and captive review</p><h2 class="ins-name">Insurance company and captive review</h2><p>Bad loss years, reserve strengthening, large claims and market falls, alone and together.</p></div>
+  <div class="finding"><p class="lock">Insurance review</p><h2 class="ins-name">Insurance review</h2><p>Bad loss years, reserve strengthening, large claims and market falls, alone and together.</p></div>
   <div id="ins-shock"></div>
 </section>
 
@@ -1165,7 +1167,7 @@ function renderSummary(M,cn){const cur=M.res[0];
  const q=[cur.breach?`The current plan breaks a guardrail in ${cur.breach}. Which lever is realistic: reserves, capital timing or spending?`:"Which threshold would prompt a change, and when would you want to act?","How much spendable income does the operating plan need each year?","Would a Year 1 decline of this size change the board's willingness to hold the allocation?"];
  $("sq").innerHTML=q.map(x=>`<li>${esc(x)}</li>`).join("")}
 function summaryText(){const rows=[...$("stab").rows].map(r=>[...r.cells].map(c=>c.textContent).join("\t")).join("\n");return `${$("sh").textContent}\n${$("sp").textContent}\n\n${rows}\n\nDiscussion\n${[...$("sq").children].map(l=>"- "+l.textContent).join("\n")}\n\nAgreed next step\n${$("next").value||"(to confirm)"}\n\nSample data and illustrative assumptions. Prototype, not for client use.`}
-function fillClients(){const sel=$("client");if(!D[S.client])S.client=Object.keys(D)[0]||null;const ks=Object.keys(D);sel.innerHTML=(ks.length?"":`<option value="">No clients yet</option>`)+ks.map(k=>{const d=D[k];return`<option value="${esc(k)}">${esc(d.name)}${d.custom?"":" (workbook sample)"}</option>`}).join("")+`<option value="__new">+ New client…</option>`;sel.value=S.client||""}
+function fillClients(){const sel=$("client");if(!D[S.client])S.client=Object.keys(D)[0]||null;const ks=Object.keys(D);sel.innerHTML=(ks.length?"":`<option value="">No clients yet</option>`)+ks.map(k=>{const d=D[k];return`<option value="${esc(k)}">${esc(d.name)}${d.custom?"":" (workbook sample)"}${d.ins&&d.ins.parent&&D[d.ins.parent]?` · captive pool of ${esc(D[d.ins.parent].name)}`:""}</option>`}).join("")+`<option value="__new">+ New client…</option>`;sel.value=S.client||""}
 const FEEDS={core:"Core revenue",gifts:"Gifts and contributions",other:"Other operating revenue",direct:"Direct / program costs",admin:"Admin / other costs",port:"Opening portfolio (latest year)",res:"Operating reserves (latest year)",noncash:"Noncash expense",capex:"Capital spending",principal:"Debt principal",interest:"Interest",ta:"Balance sheet check",tl:"Balance sheet check",na:"Balance sheet check",debt:"Debt ratios and balance sheet",ca:"Key metrics: current ratio",cl:"Key metrics: current ratio",una:"Key metrics: reserve ratios",ppe:"Key metrics and balance sheet",ar:"Key metrics: days in receivables",inv:"Key metrics: days of inventory",ap:"Key metrics: days payable",fb:"Key metrics: fund balance",npl:"Key metrics: pension and OPEB",opeb:"Key metrics: pension and OPEB"};
 // Guided intake: one audited line item at a time, mapped to the workbook's FIN Actuals inputs.
 // Organization sectors and types (provider setting). The sector is asked first; the type then picks which line items the intake asks for.
@@ -2242,7 +2244,7 @@ const OMK=[["self","The organization itself"],["fdn","A foundation"],["pen","A p
 const OMP=[["opcash","Operating cash","operating","stfi",""],["opres","Operating reserve (board policy: days or months of expenses)","reserve","stfi","Operating reserve: the first money used in a bad year, so cash and short-term bonds; sized to the board's days-of-expenses target."],["strat","Strategic reserve (growth, acquisitions, capital)","reserve","","Strategic reserve: board-designated for a planned use with no regular draw; invested by its horizon."],["grantres","Grant payment reserve (approved grants not yet paid)","reserve","stfi","Grant payment reserve: grants already approved and due within a year or two, so short-term bonds."],["capres","Funded depreciation or capital reserve","reserve","itfi","Set aside for planned capital spending: intermediate bonds timed to the capital plan."],
  ["quasi","Board-designated (quasi) endowment","longterm","",""],["endow","Donor-restricted endowment","restricted","","Donor-restricted endowment: invested for the long term under the spending policy (UPMIFA); principal cannot be spent."],["temp","Purpose- or time-restricted gifts","restricted","itfi","Restricted for near-term use: capital preserved until it is spent."],
  ["split","Split-interest gifts (gift annuities, remainder trusts)","restricted","cons","Split-interest gifts: payments owed to donors come first, so a conservative mix sized to the payout obligations; state reserve rules apply to gift annuities."],
- ["pens","Defined benefit pension","pension","core",""],["veba","VEBA or retiree health (OPEB) trust","pension","cons","VEBA or retiree health trust: liability-driven like a pension, with health-care cost inflation and benefit payments; a conservative mix as the starting point; the retiree health review (Pension and retiree health review, Plan: Retiree health) tests funding, years of benefits covered and employer cost."],
+ ["pens","Defined benefit pension","pension","core",""],["veba","VEBA or retiree health (OPEB) trust","pension","cons","VEBA or retiree health trust: liability-driven like a pension, with health-care cost inflation and benefit payments; a conservative mix as the starting point; the retiree health review (opened from its pool on the Organization map) tests funding, years of benefits covered and employer cost."],
  ["selfins","Self-insurance trust (malpractice, workers' comp, health plan)","insurance","itfi","Self-insurance trust: bonds matched to expected claim payments; the actuary's payout pattern should set the duration."],["captive","Captive insurer reserves","insurance","core",""],
  ["bondproc","Bond proceeds or construction fund","restricted","stfi","Bond proceeds: short horizon, limited to the indenture's permitted investments; earnings above the bond yield may be subject to arbitrage rebate (check with bond counsel)."],
  ["dsrf","Debt service reserve fund","restricted","stfi","Debt service reserve: held under the indenture's permitted investments and valuation rules; usually short to intermediate high-quality bonds; arbitrage limits may apply."],
@@ -2276,7 +2278,7 @@ function omEntAssets(k,e){const d=D[k];if(e.kind==="self")return(+d.port||0)+(d.
  if(e.key&&D[e.key]){const x=D[e.key];return x.ins?(+x.ins.A||0):(+x.port||0)+(x.pools||[]).reduce((a,q)=>a+(+q.bal||0),0)}
  if(e.kind==="pen"&&d.pen&&+d.pen.A>0&&!(d.pools||[]).some(q=>q.ent===e.id))return +d.pen.A;if(e.opeb&&d.opeb)return +d.opeb.A||0;
  return(d.pools||[]).filter(q=>q.ent===e.id).reduce((a,q)=>a+(+q.bal||0),0)}
-function omRec(k,e){const d=D[k];if(e.kind==="self")return"This client";if(e.key)return e.kind==="cap"?"Pool of the organization; detailed in its captive review":"Linked client with its own forecast";if(e.kind==="pen")return d.pen?"Pension and retiree health review":"Not set up yet";if(e.kind==="trust"&&(e.opeb||omHasVeba(d,e.id)))return d.opeb?"Pension and retiree health review":"Retiree health review not set up yet";return"Listed here only (not set up yet)"}
+function omRec(k,e){const d=D[k];if(e.kind==="self")return"This client";if(e.key)return e.kind==="cap"?"Pool of the organization; detailed in its captive review":"Linked client with its own forecast";if(e.kind==="pen")return d.pen?"Pension review, opened from its pool":"Not set up yet";if(e.kind==="trust"&&(e.opeb||omHasVeba(d,e.id)))return d.opeb?"Retiree health review, opened from its pool":"Retiree health review not set up yet";return"Listed here only (not set up yet)"}
 // pension pools keep the pension review's plan assets in step when the map seeded them
 const omVebaA=(d,id)=>(d.pools||[]).filter(q=>omKindOf(q)==="veba"&&(id==null||q.ent===id)).reduce((a,q)=>a+(+q.bal||0),0);
 const omHasVeba=(d,id)=>(d.pools||[]).some(q=>omKindOf(q)==="veba"&&q.ent===id);
@@ -2509,6 +2511,12 @@ window.addEventListener("hashchange",()=>{const k=IAM.client&&IAM.client();if(k&
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#x-ppt,#q-ppt");if(!b)return;const k=IAM.client&&IAM.client();if(k&&D[k]){D[k].deckAt=new Date().toISOString();try{IAM.save()}catch(e){}setTimeout(flowBar,300)}},true);
 // other modules re-render on their own: refresh the strip after any edit there (cheap; debounced)
 let FLOWT=null;["change","click"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#flowbar"))return;clearTimeout(FLOWT);FLOWT=setTimeout(flowBar,400)}));
+// ---- way back from a pool's detailed review to the Organization map (pension, retiree health, captive) ----
+function revBack(mod){const el=$("revback");if(!el)return;const k=S.client,d=D[k];let h="";
+ if(d&&mod==="pen")h=`<button type="button" class="b" data-revpar="${esc(k)}">← Organization map</button><span class="note">Pension and retiree health pools of ${esc(d.name)}</span>`;
+ else if(d&&mod==="ins"&&d.ins&&d.ins.parent&&D[d.ins.parent])h=`<button type="button" class="b" data-revpar="${esc(d.ins.parent)}">← ${esc(D[d.ins.parent].name)}: Organization map</button><span class="note">${esc(d.name)} is a captive pool of ${esc(D[d.ins.parent].name)}</span>`;
+ el.innerHTML=h;el.hidden=!h}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-revpar]");if(!b)return;const pk=b.dataset.revpar;if(D[pk]){IAM.pick(pk);location.hash="orgmap"}});
 
 // ---- Organization map, reworked (thread "Make the tool cohesive and foolproof", 4 Dec 2026) ----
 // Andy: "The organization map needs to be reworked as it isn't easy to use and its layout doesn't seem correct"; pension and
@@ -2707,9 +2715,9 @@ function penCF(d,SK,n){try{return IAM.penContrib?IAM.penContrib(d,{eq:SK.eq||0,r
 // Headline tests for liquidity tiers and the pension (added to the Decision view menu)
 const MYT=["tierstress","penfund","pencost","opebfund","opebyrs","opebcost"],OPT=t=>t.startsWith("opeb");
 Object.assign(HTESTS,{tierstress:{n:"Reserves ride out a stress",ps:[{k:"sk",l:"Stress",opts:TSTRESS().map(k=>[k,tsn(k)]),def:()=>COMBOS.gfc3?"gfc3":"gfc"}],how:p=>`Operating cash and reserve pools keep operating cash at or above the floor through a ${tsn(p.sk)}, without selling long-term assets or borrowing.`,sr:p=>`No forced sale in a ${tsn(p.sk)}`},
- penfund:{n:"Pension funded status",ps:[{k:"min",l:"Lowest acceptable funded ratio in a 1-in-20 weak market (%)",def:()=>80}],how:(p,YN)=>`In a 1-in-20 weak market the pension plan is still at least ${p.min}% funded at the end of the projection (2,000 market paths on the Pension and retiree health review). Each portfolio is matched to the pension portfolio in the same position.`,sr:p=>`Pension at least ${p.min}% funded in a weak market`},
+ penfund:{n:"Pension funded status",ps:[{k:"min",l:"Lowest acceptable funded ratio in a 1-in-20 weak market (%)",def:()=>80}],how:(p,YN)=>`In a 1-in-20 weak market the pension plan is still at least ${p.min}% funded at the end of the projection (2,000 market paths in its pension review). Each portfolio is matched to the pension portfolio in the same position.`,sr:p=>`Pension at least ${p.min}% funded in a weak market`},
  pencost:{n:"Pension contributions affordable",ps:[{k:"max",l:"Largest acceptable pension contribution in one bad year (% of operating revenue)",def:()=>5}],how:p=>`In a 1-in-20 bad market, the largest single-year pension contribution stays at or below ${p.max}% of this year's operating revenue.`,sr:p=>`Bad-year pension contribution at most ${p.max}% of revenue`}});
-Object.assign(HTESTS,{opebfund:{n:"Retiree health funded status",ps:[{k:"min",l:"Lowest acceptable funded ratio in a 1-in-20 weak market (%)",def:()=>50}],how:p=>`In a 1-in-20 weak market the retiree health trust is still at least ${p.min}% funded at the end of the projection (2,000 market paths on the Pension and retiree health review, Retiree health plan). Each portfolio is matched to the trust portfolio in the same position.`,sr:p=>`Retiree health at least ${p.min}% funded in a weak market`},
+Object.assign(HTESTS,{opebfund:{n:"Retiree health funded status",ps:[{k:"min",l:"Lowest acceptable funded ratio in a 1-in-20 weak market (%)",def:()=>50}],how:p=>`In a 1-in-20 weak market the retiree health trust is still at least ${p.min}% funded at the end of the projection (2,000 market paths in its pension review, Retiree health plan). Each portfolio is matched to the trust portfolio in the same position.`,sr:p=>`Retiree health at least ${p.min}% funded in a weak market`},
  opebyrs:{n:"Retiree health benefits covered",ps:[{k:"min",l:"Fewest acceptable years of benefits the trust covers with no new money",def:()=>10}],how:p=>`With no further employer money, the retiree health trust pays benefits and expenses for at least ${p.min} years, growing at its expected compound return, with benefits rising at the health-cost trend.`,sr:p=>`Trust covers at least ${p.min} years of retiree health benefits`},
  opebcost:{n:"Retiree health cost affordable",ps:[{k:"max",l:"Largest acceptable employer retiree health cost in one bad year (% of operating revenue)",def:()=>3}],how:p=>`In a 1-in-20 bad market, the largest single-year employer retiree health cost stays at or below ${p.max}% of this year's operating revenue.`,sr:p=>`Bad-year retiree health cost at most ${p.max}% of revenue`}});
 Object.assign(HTHEME,{tierstress:"Liquidity",penfund:"Pension",pencost:"Pension",opebfund:"Retiree health",opebyrs:"Retiree health",opebcost:"Retiree health"});
@@ -2717,7 +2725,7 @@ Object.assign(HTHEME,{tierstress:"Liquidity",penfund:"Pension",pencost:"Pension"
  htest1=function(M,tt){const t0=tt||hsel(M.d,M).sel[0];if(!MYT.includes(t0))return _h1(M,tt);
   const{t,T,p}=hcfg(M,t0),R=M.res,YN=M.ops.at(-1).yr,cn={base:"Base",down:"Downside",up:"Upside"}[S.case],F=(ok,txt,mg,na,sv)=>({ok,txt,mg:isFinite(mg)?Math.max(-1,Math.min(1,mg)):ok?1:-1,mr:isFinite(mg)?Math.max(-5,Math.min(5,mg)):ok?1:-1,na,s:na?"n/a":sv||""});let res;
   if(t==="tierstress"){const Ms=tsRun(p.sk),fl=HFL(M.d)||1,mo=M.ops[0].cashOpex/12;res=R.map((r,i)=>{const rr=Ms.res[Math.min(i,Ms.res.length-1)].rows,g=Math.max(...rr.map(x=>x.gap)),y=(rr.find(x=>x.gap===g)||{}).yr,md=Math.min(...rr.map(x=>x.days));return g>.5?F(false,`operating cash falls ${KX(g)} below the floor in FY${y}: long-term assets would have to be sold or money borrowed`,-g/Math.max(1,mo),0,KX(g)+" short"):F(true,`lowest ${Math.round(md)} days cash in the stress, no forced sale`,(md-fl)/fl,0,Math.round(md)+" days")})}
-  else{const P=penR(M,t);res=R.map((r,i)=>{if(!P)return F(true,OPT(t)?"no retiree health plan entered on the Pension and retiree health review":"no pension plan entered on the Pension and retiree health review",0,true);const x=pj(P,i),yN=P.y0+P.T;
+  else{const P=penR(M,t);res=R.map((r,i)=>{if(!P)return F(true,OPT(t)?"no retiree health plan entered in its pension review":"no pension plan entered in its pension review",0,true);const x=pj(P,i),yN=P.y0+P.T;
    if(t==="opebyrs")return F(x.yrs>=p.min-1e-9,`${x.n}: the trust covers ${x.yrs>=100?"100+":x.yrs.toFixed(1)} years of benefits with no new money${x.depl?`, running out in FY${x.depl}`:""}`,(x.yrs-p.min)/(p.min||1),0,(x.yrs>=100?"100+":x.yrs.toFixed(1))+" yrs");
    if(t==="penfund"||t==="opebfund"){const w=x.p05.at(-1);return F(w*100>=p.min-1e-9,`${x.n}: ${pc(w,0)} funded by ${yN} in a 1-in-20 weak market; ${pc(x.pFull,0)} chance of full funding`,(w*100-p.min)/(p.min||1),0,pc(w,0))}
    const rev=M.ops[0].rev,sh=rev>0?x.cMax95/rev:0;return F(sh*100<=p.max+1e-9,`${x.n}: largest bad-year ${OPT(t)?"employer cost":"contribution"} ${KX(x.cMax95)}, ${pc(sh,1)} of operating revenue`,(p.max-sh*100)/(p.max||1),0,pc(sh,1))})}
@@ -4337,7 +4345,7 @@ function sheets(R,nm){const N=v=>[v,4],P2=v=>[v,5],H=a=>a.map(x=>[x,2]),P=R.PS,p
 // A company is its own client record (kind "insco"); a captive points at its parent with ins.parent.
 function mkRec(p,parent){const y=+String(p.asof||"").slice(0,4)||new Date().getFullYear()-1,npw=+p.npw||0,A=+p.A||0;
  return{name:p.name||"Insurance company",custom:true,type:"fp",kind:"insco",yrs:[y],core:[Math.max(1,npw)],gifts:[0],other:[0],direct:[Math.max(1,npw)*((+p.lr||0)+(+p.er||0)||.9)],admin:[0],port:Math.max(1,A),res:0,noncash:0,capex:0,principal:0,interest:0,hist:{port:[A],res:[0],debt:null},
-  about:"Insurance company: its review is the Insurance company and captive review module. The Financial forecast here treats premium as revenue and claims and expenses as costs, a rough view only.",ins:{...JSON.parse(JSON.stringify(p)),parent:parent||null},created:new Date().toISOString(),updated:new Date().toISOString()}}
+  about:"Insurance company: its build-out is the insurance review steps above. The Financial forecast here treats premium as revenue and claims and expenses as costs, a rough view only.",ins:{...JSON.parse(JSON.stringify(p)),parent:parent||null},created:new Date().toISOString(),updated:new Date().toISOString()}}
 function addCo(p,parent){if(!IAM.addClient)return;const k="c"+Date.now().toString(36);IAM.addClient(k,mkRec(p,parent));location.hash="i-decide";setTimeout(render,50)}
 const blank=(nm,type)=>({name:nm,type,asof:(new Date().getFullYear()-1)+"-12-31",psmax:3,dev:.10,tax:.21,divrule:type==="sp"||type==="grp"?"approval":"naic",rbcT:3,dtol:1.5,pmax:.05,mk:"g08",dr:.04,hz:5,pat:type==="hl"?"hl":"gl",cv:.25,ports:JSON.parse(JSON.stringify(IEX.ports.slice(0,2)))});
 function kids(k){return(IAM.clientList?IAM.clientList():[]).filter(([kk])=>{const d=IAM.info(kk);return d&&d.ins&&d.ins.parent===k})}
@@ -4376,13 +4384,13 @@ window.addEventListener("hashchange",render);document.addEventListener("change",
 /*END INSURANCE*/
 function route(){window.renum();let v=(location.hash||"#decide").slice(1);if(!FIN.includes(v)&&!PROP.includes(v)&&!(window.PENV||[]).includes(v)&&!(window.INSV||[]).includes(v))v="decide";if(v==="p-check"&&!document.getElementById("p-v-check"))v="p-decide";const dl=document.querySelector('nav a[href="#'+v+'"]');if(dl&&dl.hasAttribute("data-detail")&&IAM.detail&&!IAM.detail()){location.hash="decide";v="decide"}
  if(v!=="intake"&&!IAM.has()){if(location.hash!=="#intake")location.hash="intake";v="intake"}const mod=v.startsWith("i-")?"ins":v.startsWith("n-")?"pen":v.startsWith("p-")?"prop":"fin";
- document.getElementById("module").value=mod;
- document.querySelectorAll("[data-m]").forEach(x=>x.hidden=x.dataset.m!==mod);
+ document.getElementById("module").value=mod==="prop"?"prop":"fin";
+ document.querySelectorAll("[data-m]").forEach(x=>x.hidden=x.dataset.m!==mod);try{revBack(mod)}catch(e){console.error("revback",e)}
  const vid=mod==="prop"?"p-v-"+v.slice(2):"v-"+v;
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===vid));
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  requestAnimationFrame(()=>["s1","s2","t1","t2","m1","p-s1","p-s2"].forEach(i=>{const s=document.getElementById(i);s&&s._draw&&s._draw()}))}
-document.getElementById("module").addEventListener("change",e=>{location.hash=e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
+document.getElementById("module").addEventListener("change",e=>{location.hash=e.target.value==="fin"&&IAM.info(S.client)&&(IAM.info(S.client).kind==="insco"||IAM.info(S.client).ins)?"i-decide":e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
 window.addEventListener("hashchange",route);route();
 }
 </script>
