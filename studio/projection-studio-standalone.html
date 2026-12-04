@@ -2515,7 +2515,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 // other modules re-render on their own: refresh the strip after any edit there (cheap; debounced)
 let FLOWT=null;["change","click"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#flowbar"))return;clearTimeout(FLOWT);FLOWT=setTimeout(flowBar,400)}));
 // ---- way back from a pool's detailed review to the Organization map (pension, VEBA, captive) ----
-function revBack(mod){const el=$("revback");if(!el)return;const k=S.client,d=D[k];let h="";
+function revBack(mod){const el=$("revback");if(!el)return;let k=S.client,d=D[k];let h="";
+ // a captive is a pool of its owner: outside its own review steps, the owner is the client being built
+ if(d&&mod!=="ins"&&d.ins&&d.ins.parent&&D[d.ins.parent]&&!/^#(clients|intake)$/.test(location.hash)){const pk=d.ins.parent;el.hidden=true;IAM.pick(pk);setTimeout(()=>window.dispatchEvent(new HashChangeEvent("hashchange")),0);return}
  if(d&&mod==="pen")h=`<button type="button" class="b" data-revpar="${esc(k)}">← Organization map</button><span class="note">Pension and VEBA pools of ${esc(d.name)}</span>`;
  else if(d&&mod==="ins"&&d.ins&&d.ins.parent&&D[d.ins.parent])h=`<button type="button" class="b" data-revpar="${esc(d.ins.parent)}">← ${esc(D[d.ins.parent].name)}: Organization map</button><span class="note">${esc(d.name)} is a captive pool of ${esc(D[d.ins.parent].name)}</span>`;
  el.innerHTML=h;el.hidden=!h}
@@ -2800,7 +2802,7 @@ function portfolio(sl,W,corrStatus,C,opt){opt=opt||{};
   if(ready){r=0;y=0;sl.forEach((s,i)=>{r+=w[i]*s.r;if(w[i]>0&&s.y==null)y=NaN;else if(w[i]>0)y+=w[i]*s.y});if(!isFinite(y))y=null;
    if(corrStatus==="Valid"){let q=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)q+=w[i]*w[j]*C[i][j]*sl[i].v*sl[j].v;v=Math.sqrt(Math.max(0,q))}
    const fi=grp["Fixed income"];if(fi>0){let s=0,ok=true;sl.forEach((x,i)=>{if(x.g==="Fixed income"&&w[i]>0){if(x.d==null)ok=false;else s+=w[i]*x.d}});d=ok?s/fi:null}
-   if(curSt==="Ready")real=w.reduce((a,x,i)=>a+Math.abs(x-cur[i]),0)/2}
+   if(curSt==="Ready")real=Array.from({length:Math.max(w.length,cur.length)},(_,i)=>Math.abs((+w[i]||0)-(+cur[i]||0))).reduce((a,b)=>a+b,0)/2}
   const fee=opt.fees&&isFinite(opt.fees[k])?opt.fees[k]:null,net=r!=null&&fee!=null?r-fee:null;
   return{n:n==="Proposed"?"Recommended":n,w,st,grp,r,y,v,d,real,fee,net}})}
 // Holdings staging: mirrors PROP Holdings (mapping status, staged value, reconciliation, status) and Allocations "Mapped holdings" weights
@@ -3553,7 +3555,7 @@ function renderWalk(R){const box=$("walk");if(!box)return;const af=document.acti
   <h3>How will you enter the holdings?</h3><div class="seg iyn" role="group" aria-label="Entry method"><button data-hwmode="paste" aria-pressed="${HW.mode==="paste"}">Upload or paste a statement</button><button data-hwmode="type" aria-pressed="${HW.mode==="type"}">Type them one at a time</button></div>
   ${live.length?`<p class="note">${live.length} holding${live.length>1?"s are":" is"} already entered (${M$(m.tot)}). Next keeps them; you can add or remove on the next step. <button class="b x" data-hwclear="1">Start over with no holdings</button></p>`:""}`+(live.length?"":cwBox())+nav(0,1,live.length?"Next":"Begin")}
  else if(st===1){h+=`<h2>${HW.mode==="type"?"Add each holding":"Upload or paste the holdings"}</h2>`;
-  if(HW.mode==="type")h+=`<p>Enter the ticker if there is one. Funds on the built-in list fill in their name, expense ratio and asset class.</p><div class="ifields wadd"><label>Ticker or ID<input id="p-wa-id" autocomplete="off" placeholder="e.g. VOO"></label><label>Name<input id="p-wa-desc" autocomplete="off" placeholder="Fund or security name"></label><label>Vehicle<select id="p-wa-type">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></label><label>Market value ($)<input id="p-wa-mv" inputmode="decimal"></label><label>Expense ratio % (if known)<input id="p-wa-er" inputmode="decimal" placeholder="Blank = look up"></label></div><div class="row"><button class="b p" data-hwadd="1">Add holding</button></div>`;
+  if(HW.mode==="type")h+=`<p>Start typing a ticker or part of a fund name in either box and pick the fund from the list: it fills the name, vehicle, expense ratio and asset class. Not on the list? Type the name; the tool suggests an asset class from it.</p><div class="ifields wadd"><label>Ticker or ID<input id="p-wa-id" autocomplete="off" placeholder="e.g. VOO"></label><label>Name<input id="p-wa-desc" autocomplete="off" placeholder="Fund or security name"></label><label>Vehicle<select id="p-wa-type">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></label><label>Market value ($)<input id="p-wa-mv" inputmode="decimal"></label><label>Expense ratio % (if known)<input id="p-wa-er" inputmode="decimal" placeholder="Blank = look up"></label></div><div class="row"><button class="b p" data-hwadd="1">Add holding</button></div>`;
   else h+=`<p>Upload the holdings export (.xlsx or .csv) or paste it below. Columns: ticker, name, vehicle, market value, expense ratio % (optional). A header row is read if present; total rows are skipped.</p><div class="row"><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">Upload holdings file<input type="file" id="p-wfile" accept=".xlsx,.csv" style="position:absolute;width:1px;height:1px;opacity:0"></label><button class="b x" data-hwmode="type">Type them instead</button></div>
    <textarea id="p-win" aria-label="Paste holdings" rows="5" style="width:100%;font:15px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)" placeholder="VOO, Vanguard S&amp;P 500 ETF, ETF, 2500000&#10;BND, Vanguard Total Bond Market ETF, ETF, 1500000"></textarea><div class="row"><button class="b" data-hwpaste="1">Add pasted holdings</button></div>`;
   h+=live.length?`<h3>${live.length} holding${live.length>1?"s":""}, ${D$(m.tot)}${typeof H.stmt==="number"?` of ${D$(H.stmt)} on the statement`:""}</h3><div class="scroll"><table class="wlist"><thead><tr><th>Holding</th><th>Market value</th><th>Expense ratio</th><th></th></tr></thead><tbody>${live.map(([x,r])=>`<tr><td>${esc(x.desc||x.id)}${x.id&&x.desc?` <span class="lock">${esc(x.id)}</span>`:""}</td><td><input class="wide" inputmode="decimal" data-hw="mv,${r}" value="${fin(x.mv)?x.mv:""}" aria-label="Market value"></td><td>${fin(x.er)?pc(x.er,2):"–"}</td><td><button class="b x" data-hwdel="${r}" aria-label="Remove">Remove</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="note">No holdings yet.</p>`;
@@ -3643,6 +3645,66 @@ $("walk").addEventListener("change",async e=>{const t=e.target,d=t.dataset||{};
   else if(k==="cw"){const v=num(t.value),c=S.curw&&!S.curw.rows?S.curw:{};c[r]=fin(v)&&v>0?v/100:0;c.on=true;S.curw=c;curwToW(S)}else if(k==="mval")HW.mval=num(t.value);else if(k==="mv"&&row)row.mv=num(t.value);else if(k==="er"&&row){const v=num(t.value);row.er=fin(v)?v/100:NaN;row.erSrc=fin(v)?"entered":""}
   else if(k==="sl"&&row){row.sl=t.value;row.ok=!!t.value;if(!row.how)row.how={src:"user",why:"chosen by hand"}}
   else if(k==="firm")a.firm=t.value;else if(k==="advhow")a.how=t.value;else if(k==="advv"){const v=num(t.value);if(a.how==="usd")a.usd=v;else a.pct=fin(v)?v/100:NaN}})});
+
+// ---- Fund search as you type (Andy, 4 Dec 2026: "the ticker or fund name should act almost like a search and bring the most likely fund into the blanks").
+// Searches every fund the tool knows (built-in list, SEC-checked, plus the firm's manager list once uploaded: all of FUNDIX). Works on the
+// "Type them one at a time" form and in the holdings table (current and pool holdings). Picking a fund fills ticker, name, vehicle,
+// expense ratio and asset class; anything not on the list is left as typed and keeps the asset-class stand-in from its name.
+const FSN=s=>String(s||"").toLowerCase().replace(/s\s*&\s*p/g,"sp").replace(/&/g," and ").replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)([a-z])/g,"$1 $2").replace(/[^a-z0-9]+/g," ").trim();
+const FSSTOP=new Set(["fund","funds","etf","the","index","class","shares","share","trust","inc","of","and","portfolio","series"]);
+function fsLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));lo=Math.min(lo,c[j])}if(lo>max)return max+1;p=c}return p[b.length]}
+let FSIX=null,FSIXN=0;
+function fsIndex(){const L=Object.values(FUNDIX);if(FSIX&&FSIXN===L.length)return FSIX;FSIXN=L.length;FSIX=L.map((f,i)=>{const nm=FSN(f.n);return{f,i,t:String(f.t||"").toLowerCase(),nm,tk:nm.split(" ").filter(Boolean)}});return FSIX}
+function fsTok(q,tk){let b=0;for(const w of tk){let s=0;if(w===q)s=3;else if(q.length>=2&&w.startsWith(q))s=2.4;else if(q.length>=3&&w.includes(q))s=1.4;else if(q.length>=4&&/[a-z]/.test(q)){const d=fsLev(q,w,q.length>=7?2:1);if(d<=(q.length>=7?2:1))s=d===1?1.5:1}if(s>b)b=s;if(b===3)break}return b}
+function fsFind(raw,n){const qn=FSN(raw),qc=qn.replace(/ /g,"");if(!qc)return[];const qt=qn.split(" ").filter(Boolean),core=qt.filter(w=>!FSSTOP.has(w)),need=core.length?core:qt,one=qt.length===1,out=[];
+ fsIndex().forEach(x=>{let s=0;
+  if(x.t){if(qc===x.t)s=1000;else if(one&&qc.length>=1&&x.t.startsWith(qc))s=600-(x.t.length-qc.length)*20;else if(one&&qc.length>=3&&fsLev(qc,x.t,1)<=1)s=380}
+  let tot=0,miss=0;need.forEach(w=>{const v=fsTok(w,x.tk);if(v>0)tot+=v;else miss++});
+  if(!miss||(need.length>=3&&miss===1)){let ns=100*tot/need.length/3*(miss?.6:1);if(x.nm.includes(qn)&&qn.length>=3)ns+=60;if(x.nm.startsWith(qn))ns+=30;for(let k=1;k<qt.length;k++)if((" "+x.nm+" ").includes(" "+qt[k-1]+" "+qt[k]+" "))ns+=25;s=Math.max(s,ns)}
+  if(s>=40)out.push({f:x.f,s:s-x.i*.001})});
+ return out.sort((a,b)=>b.s-a.s).slice(0,n||6)}
+function fsClear(r){return r.length&&(r[0].s>=900||(r[0].s>=95&&(r.length===1||r[1].s<r[0].s*.75)))}
+const FSSEL='#p-wa-id,#p-wa-desc,input[data-h$=",id"],input[data-h$=",desc"]';
+let FSP=null,FST=null,FSR=[],FSA=-1;
+function fsEr(f){return f.sec&&f.sec.er!=null?f.sec.er:f.er}
+function fsInfo(f){const e=fsEr(f);return[f.cat,e!=null&&isFinite(e)?`${(e*100).toFixed(2).replace(/0$/,"")}% expense ratio`:"",f.sec&&f.sec.st==="verified"?"checked to SEC filing":f.firm?"firm manager list":""].filter(Boolean).join(" · ")}
+function fsHide(){if(FSP)FSP.hidden=true;if(FST)FST.setAttribute("aria-expanded","false");FSR=[];FSA=-1}
+function fsPlace(){if(!FSP||FSP.hidden||!FST||!document.body.contains(FST))return fsHide();const r=FST.getBoundingClientRect(),vw=document.documentElement.clientWidth,w=Math.min(vw-16,Math.max(r.width,320));FSP.style.width=w+"px";FSP.style.left=Math.max(8,Math.min(r.left+window.scrollX,window.scrollX+vw-w-8))+"px";FSP.style.top=(r.bottom+window.scrollY+4)+"px"}
+function fsShow(t){if(!FSP){FSP=document.createElement("div");FSP.id="fs-pop";FSP.setAttribute("role","listbox");FSP.hidden=true;document.body.appendChild(FSP);
+  FSP.addEventListener("mousedown",e=>e.preventDefault());FSP.addEventListener("click",e=>{const b=e.target.closest("[data-fs]");if(b)fsPick(FSR[+b.dataset.fs].f)})}
+ FST=t;const q=t.value.trim();FSR=q?fsFind(q,6):[];FSA=FSR.length?0:-1;
+ if(!q){fsHide();return}
+ FSP.innerHTML=FSR.length?FSR.map((x,i)=>`<button type="button" role="option" data-fs="${i}" class="fs-o${i===FSA?" on":""}" aria-selected="${i===FSA}"><span class="fs-t">${esc(x.f.t)}</span> <span class="fs-n">${esc(x.f.n)}</span><span class="fs-i">${esc(fsInfo(x.f))}</span></button>`).join("")+`<div class="fs-f">Tap a fund to fill the row. Not listed? Keep typing; the tool suggests an asset class from the name.</div>`
+  :`<div class="fs-f">Not on the fund list (${Object.keys(FUNDIX).length} funds). Keep the name as typed; the tool suggests an asset class from it and you can change it.</div>`;
+ FSP.hidden=false;t.setAttribute("aria-expanded","true");fsPlace()}
+function fsMark(){if(!FSP)return;FSP.querySelectorAll(".fs-o").forEach((b,i)=>{b.classList.toggle("on",i===FSA);b.setAttribute("aria-selected",i===FSA)});const o=FSP.querySelector(".fs-o.on");o&&o.scrollIntoView&&o.scrollIntoView({block:"nearest"})}
+function fsVeh(f){return f.mf?"Mutual fund":"ETF"}
+function fsPick(f,quiet){const t=FST;fsHide();if(!t||!f)return;
+ if(t.id==="p-wa-id"||t.id==="p-wa-desc"){const g=id=>document.getElementById(id);g("p-wa-id").value=f.t;g("p-wa-desc").value=f.n;const v=g("p-wa-type");if(v&&[...v.options].some(o=>o.value===fsVeh(f)||o.text===fsVeh(f)))v.value=fsVeh(f);
+  let h=g("p-wa-hint");if(!h){h=document.createElement("p");h.id="p-wa-hint";h.className="note";const w=t.closest(".wadd");w&&w.after(h)}if(h)h.textContent=`${f.t}: ${f.n}. ${fsInfo(f)}. Enter the market value, then Add holding.`;
+  if(!quiet){const m=g("p-wa-mv");m&&m.focus()}return}
+ const d=t.dataset.h;if(!d)return;const[r]=d.split(","),row=S.H&&S.H.rows[+r];if(!row)return;
+ row.id=f.t;row.desc=f.n;if(!row.type||row.type==="Other"||row.type==="ETF"||row.type==="Mutual fund")row.type=fsVeh(f);if(row.erSrc!=="entered"){row.er=fsEr(f);row.erSrc="list"}
+ row.ok=false;row.sl="";try{suggestRow(row,SETS[S.cma].sl)}catch(e){}render()}
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.matches&&t.matches(FSSEL))fsShow(t)},true);
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches(FSSEL)){t.setAttribute("autocomplete","off");t.setAttribute("spellcheck","false");t.setAttribute("aria-autocomplete","list");if(/,id"?$|wa-id/.test(t.dataset.h||t.id))t.setAttribute("autocapitalize","characters");if(t.value.trim()&&!fundLookup(t.value))fsShow(t)}});
+document.addEventListener("focusout",e=>{if(e.target===FST)setTimeout(()=>{if(document.activeElement!==FST)fsHide()},180)});
+document.addEventListener("keydown",e=>{if(e.target!==FST||!FSP||FSP.hidden)return;
+ if(e.key==="ArrowDown"&&FSR.length){FSA=(FSA+1)%FSR.length;fsMark();e.preventDefault()}else if(e.key==="ArrowUp"&&FSR.length){FSA=(FSA-1+FSR.length)%FSR.length;fsMark();e.preventDefault()}
+ else if(e.key==="Enter"&&FSA>=0&&FSR[FSA]){e.preventDefault();e.stopPropagation();fsPick(FSR[FSA].f)}else if(e.key==="Escape")fsHide()},true);
+// Leaving the field: a clear single match fills the row (an exact ticker always does); anything else is kept as typed.
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.matches(FSSEL))return;const v=t.value.trim();if(!v)return;
+ const isId=t.id==="p-wa-id"||/,id$/.test(t.dataset.h||""),ex=isId&&fundLookup(v),r=ex?[{f:ex,s:1000}]:fsFind(v,3);
+ if(!fsClear(r))return;if(t.id==="p-wa-id"||t.id==="p-wa-desc"){const o=document.getElementById(t.id==="p-wa-id"?"p-wa-desc":"p-wa-id");if(o&&o.value.trim()&&!ex)return;FST=t;fsPick(r[0].f,true);return}
+ const d=t.dataset.h,row=S.H&&S.H.rows[+String(d).split(",")[0]];if(!row)return;if(!isId&&row.id&&!ex)return;if(isId&&!ex)return;
+ e.stopImmediatePropagation();FST=t;fsPick(r[0].f,true)},true);
+window.addEventListener("resize",fsPlace);window.addEventListener("scroll",fsPlace,true);
+try{IAM.fundSearch=(q,n)=>fsFind(q,n).map(x=>({t:x.f.t,n:x.f.n,s:Math.round(x.s)}))}catch(e){}
+(()=>{const st=document.createElement("style");st.textContent=`#fs-pop{position:absolute;z-index:9999;background:#fff;border:1px solid #c9d2da;border-radius:8px;box-shadow:0 8px 24px rgba(21,49,69,.18);max-height:min(60vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#fs-pop .fs-o{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eef1f4;padding:10px 12px;min-height:48px;font:inherit;color:#153145;cursor:pointer}
+#fs-pop .fs-o.on,#fs-pop .fs-o:hover{background:#eef4f9}
+#fs-pop .fs-t{font-weight:700;margin-right:4px}#fs-pop .fs-n{font-size:.95em}#fs-pop .fs-i{display:block;font-size:.8em;color:#5e6b76;margin-top:2px}
+#fs-pop .fs-f{padding:8px 12px;font-size:.8em;color:#5e6b76;background:#f7f9fb}`;document.head.appendChild(st)})();
 load();
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.cmp=+b.dataset.o;render()}});
 $("floor").addEventListener("input",e=>{S.P.opts.forEach(o=>o[1]=+e.target.value);render()});
@@ -4326,7 +4388,7 @@ function shockHtml(R){const P=R.PS,p=R.p,fl=R.floor0;
  <tr><td><b>Expected year</b></td>${P.map(x=>cell(x.b)).join("")}</tr>${R.SC.map((S,j)=>`<tr><td><b>${esci(S.n)}</b><br><small class="note">${esci(S.h)}</small></td>${P.map(x=>cell(x.sc[j])).join("")}</tr>`).join("")}</tbody></table></div></div>
  <div class="panel" style="margin-top:14px"><h3>Why the loss side matters as much as the portfolio</h3><p class="note">With reserves at ${XX(R.rs0)} surplus, every 10% the reserves prove short costs ${PCT(.1*R.rs0,0)} of surplus. A 1-in-20 loss year adds about ${MM((R.lr95-(+p.lr||0))*R.npw*(1+(+p.g||0)))} of losses. Equities at ${PCT(P[0].eq,0)} of the ${esci(P[0].n)} portfolio would lose about ${MM(P[0].eq*R.A0*.42)} in a 2008-style fall.</p></div>`+aboutHtml(R)}
 function aboutHtml(R){return`<details class="panel" style="margin-top:14px"><summary><b>How this review works</b></summary><p class="note">Returns: ${esci(R.M.label)} (22 classes, with their volatilities and correlations), compound returns before tax. Each year premiums are written and earned (unearned premium kept at today’s share of premium), losses are incurred at the loss ratio and paid on the payout pattern, opening reserves run off on the same pattern, expenses are paid, and investment returns are earned on assets with cash flows mid-year. Taxes are charged at the rate entered on pre-tax income (investment income only under 831(b)), with municipal bond interest 75% exempt (the property-casualty proration), losses carried back two years against tax paid and then forward, and investment returns taxed as if realized, except bond price moves on investment-grade bonds held at amortized cost. Dividends are paid only when statutory surplus stays above the floor. ${R.NP.toLocaleString()} paths of ${R.T} years: markets drawn from the assumptions, loss ratios drawn separately (lognormal, ${PCT(+R.p.cv||0,0)} volatility), with no link between the two and no underwriting cycle from year to year. Paths are on a market-value basis; the shock tests and the floor use statutory surplus. Shock tests use calendar-year 2008 and 2022 index returns by building block (alternatives are a team estimate). Statutory surplus assumes investment-grade bonds are held at amortized cost, below-investment-grade bonds, equities and alternatives at market. Ratios and thresholds: NAIC IRIS usual ranges (ratio 2 net premium to surplus under 300%, ratio 9 liabilities to liquid assets under 100%, ratios 11–12 reserve development under 20% of surplus), NAIC RBC action levels (200%, 150%, 100%, 70% of Authorized Control Level), and the NAIC holding company model act’s ordinary dividend limit. Captive domiciles set their own capital, dividend and investment rules: enter them per client. RBC is not recalculated: today’s Authorized Control Level is held. Not covered: life and annuity business, catastrophe models, reinsurer credit risk, and interest-rate-driven reserve discounting. Model estimate; needs model-risk and actuarial review before client use.</p></details>`}
-function wire(d){const b=document.querySelector(".view.on");if(!b)return;const p=d.ins=d.ins||{};const done=()=>{if(!p.ports)p.ports=JSON.parse(JSON.stringify(IEX.ports));if(d.kind==="insco"){const n=Math.max(1,+p.npw||0);d.core=d.core.map((x,i,a)=>i===a.length-1?n:x);d.direct=d.direct.map((x,i,a)=>i===a.length-1?n*((+p.lr||0)+(+p.er||0)||.9):x);d.port=Math.max(1,+p.A||0);if(p.name)d.name=p.name}IAM.save&&IAM.save();render()};
+function wire(d){const b=document.getElementById("v-i-inputs")||document.querySelector(".view.on");if(!b)return;const p=d.ins=d.ins||{};const done=()=>{if(!p.ports)p.ports=JSON.parse(JSON.stringify(IEX.ports));if(d.kind==="insco"){const n=Math.max(1,+p.npw||0);d.core=d.core.map((x,i,a)=>i===a.length-1?n:x);d.direct=d.direct.map((x,i,a)=>i===a.length-1?n*((+p.lr||0)+(+p.er||0)||.9):x);d.port=Math.max(1,+p.A||0);if(p.name)d.name=p.name}IAM.save&&IAM.save();setTimeout(render,0)};
  b.querySelectorAll("[data-ins]").forEach(e=>e.onchange=()=>{const k=e.dataset.ins;if(["name","dom","asof","type","pat","mk","divrule"].includes(k))p[k]=e.value;else{const x=num(e.value);p[k]=x==null?null:PCTK.includes(k)?x/100:x}done()});
  b.querySelectorAll("[data-inspat]").forEach(e=>e.onchange=()=>{const a=e.value.split(/[\s;,]+/).map(num).filter(x=>x!=null&&x>=0);p.patc=a.length?a.map(x=>x/100):null;done()});
  b.querySelectorAll("[data-insck]").forEach(e=>e.onchange=()=>{p[e.dataset.insck]=e.checked;done()});
@@ -4393,7 +4455,7 @@ function route(){window.renum();let v=(location.hash||"#decide").slice(1);if(!FI
  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===vid));
  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  requestAnimationFrame(()=>["s1","s2","t1","t2","m1","p-s1","p-s2"].forEach(i=>{const s=document.getElementById(i);s&&s._draw&&s._draw()}))}
-document.getElementById("module").addEventListener("change",e=>{location.hash=(()=>{try{const c=IAM.client&&IAM.client(),x=c&&IAM.info(c);return e.target.value==="fin"&&x&&(x.kind==="insco"||x.ins)}catch(z){return false}})()?"i-decide":e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
+document.getElementById("module").addEventListener("change",e=>{location.hash=(()=>{try{const c=IAM.client&&IAM.client(),x=c&&IAM.info(c);return e.target.value==="fin"&&x&&(x.kind==="insco"||x.ins)&&!(x.ins&&x.ins.parent)}catch(z){return false}})()?"i-decide":e.target.value==="ins"?"i-decide":e.target.value==="pen"?"n-decide":e.target.value==="prop"?"p-decide":"decide";route()});
 window.addEventListener("hashchange",route);route();
 }
 </script>
