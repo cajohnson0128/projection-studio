@@ -255,7 +255,7 @@ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wat
   </div>
   <div class="scroll" style="margin-top:14px"><table id="db-tab"></table></div><p class="note" id="db-note"></p></div>
 </section>
-<section id="v-intake" class="view"><div class="panel intake" id="intake"></div><p class="note" style="margin-top:12px">Just looking around? <button class="b x" id="in-demo">Load demo client</button> Larkspur Hill College (Demo), fictional figures. <span class="smp"><button class="b x" id="in-sample">Load Caldwell sample</button> Caldwell Hospice Foundation + AMOREM from public IRS filings, internal use only.</span></p></section>
+<section id="v-intake" class="view"><div class="panel intake" id="intake"></div><p class="note" style="margin-top:12px">Have a saved client file? <label class="b x" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">Open a client file<input type="file" id="in-import" accept=".json" style="position:absolute;width:1px;height:1px;opacity:0"></label> <span id="in-impmsg"></span><br>Just looking around? <button class="b x" id="in-demo">Load demo client</button> Larkspur Hill College (Demo), fictional figures. <span class="smp"><button class="b x" id="in-sample">Load Caldwell sample</button> Caldwell Hospice Foundation + AMOREM from public IRS filings, internal use only.</span></p></section>
 
 <section id="v-quick" class="view">
   <div class="finding"><p class="lock">Quick review</p><h2 id="q-head">Quick review</h2><p id="q-sub"></p></div>
@@ -2028,6 +2028,7 @@ $("q-edit").addEventListener("click",()=>{const d=D[S.client];if(!d||!d.qin)retu
 window.addEventListener("hashchange",()=>{if(location.hash==="#quick"&&S.client&&D[S.client])renderQuick(model())});
 
 ["db-demo","in-demo"].forEach(id=>$(id).addEventListener("click",()=>{const n=loadClient(DEMO);DBC=null;if(IAM.fcbModelFor)IAM.fcbModelFor(S.client,D[S.client].port*1000);render();$("db-demomsg").textContent=`Loaded ${n}, a fictional client for demonstrations.`;location.hash="charts"}));
+$("in-import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const n=await importClient(f);$("in-impmsg").textContent=`Opened ${n}.`;location.hash="decide"}catch(err){$("in-impmsg").textContent=err.message}e.target.value=""});
 $("cl-import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const n=await importClient(f);$("cl-msg").textContent=`Opened ${n}.`}catch(err){$("cl-msg").textContent=err.message}e.target.value=""});
 ["db-q","db-sec","db-flag","db-sort"].forEach(id=>$(id).addEventListener("input",()=>renderDB()));
 $("db-tab").addEventListener("click",e=>{const tr=e.target.closest("tr.dbr");if(!tr)return;S.client=tr.dataset.k;S.capex=null;DBC=null;location.hash=D[tr.dataset.k]&&D[tr.dataset.k].quick?"quick":"decide";render()});
