@@ -8,10 +8,39 @@ matches it. Plan for Andy: https://claude.ai/artifact/WQjk9w2xfG44y3GrDr3mp6
 - `parity/` proof that the engine reproduces the current tool. `capture.cjs` runs the current standalone
   build in a headless browser and saves full year-by-year results for every reference client
   (Larkspur, Caldwell, the 11 public-filing TEST organizations) and scenario to `parity/fixtures/`.
-- `api/`, `web/` come next (database, API with file-upload connectors, screens).
+- `api/` database, API and connectors (below). `web/` (screens) comes next.
+
+## API (`api/`)
+- **Storage** (`db.ts`, `schema.sql`): one interface, two adapters. Built-in SQLite for development, tests
+  and a single-firm copy; Postgres (`DATABASE_URL=postgres://…`) for the hosted site. Every firm-owned row
+  carries `firm_id`, and every query in `store.ts` filters on the caller's firm, so the same code serves a
+  copy per firm or one multi-firm site.
+- **Records**: clients and their portfolio proposals/holdings are versioned; every save keeps the old
+  version, and `If-Match: <version>` stops two people overwriting each other.
+- **Firm data** (`firmdata.ts`): CMA sets, primary set (pension/VEBA/insurance), proposal blends and
+  stress defaults, fallback portfolios, market rates. Uploaded as drafts, checked (shape, symmetric and
+  positive semi-definite correlations, weights), approved by an admin (by a second person when the firm's
+  `twoPersonApproval` setting is on, the default). Runs use the newest approved version.
+- **Runs** (`runs.ts`): forecast, headline tests, Monte Carlo, pension, VEBA, insurance. Each saved run
+  records the client/proposal versions and firm-data versions it used, and the engine version.
+- **Sign-in** (`auth.ts`): people sign in with email + password (scrypt hashes, 12-hour sessions,
+  HttpOnly cookie or Bearer token, lock-out after 5 failures for 15 minutes); roles admin / analyst /
+  viewer. Systems use keys (`iak_…`, shown once, stored hashed, analyst or viewer only, revocable).
+  Firm single sign-on can be added in `auth.ts` later.
+- **Connectors** (`connectors/`): `client-json`, `financials-csv` (years across, lines down; accounting
+  negatives), `holdings-csv`, `cma-csv` (classes + optional correlation matrix, makes a draft),
+  `firm-data-json`. `?dry=true` checks without saving; files with errors save nothing. A live feed is a
+  new connector with the same output.
+- **Audit log** of sign-ins, saves, approvals, keys and imports, readable by the firm's admins.
+- **API description**: `GET /v1/openapi.json` (OpenAPI 3.1). Engine figures that are infinite (e.g. debt
+  coverage with no debt) are sent as the string `"Infinity"`.
 
 ## Commands
-    npm test                                   # engine parity tests (Node 22.18+, no packages)
+    npm install                                # only the Postgres driver
+    npm test                                   # engine + API tests (Node 22.18+), in-memory SQLite
+    TEST_POSTGRES=postgres://user@host/postgres npm run test:api   # same API tests on a fresh Postgres database
+    ADMIN_PASSWORD=… npm run firm:create -- <slug> "<Firm name>" <admin email>
+    npm start                                  # API on :8080 (DATABASE_URL, PORT, ALLOW_ORIGINS, TRUST_PROXY=1 behind Render)
     node parity/capture.cjs <standalone.html> ../testorgs parity/fixtures   # refresh fixtures from a new build
 
 When the live tool's math changes on purpose, refresh the fixtures and port the change; the tests show
@@ -27,6 +56,7 @@ exactly which figures moved.
 | Pension and VEBA reviews, contributions into the forecast | Lifted; tie on 6 plans + the golden pension example |
 | Insurance company and captive review | Lifted; tie on 4 records incl. the golden captive example |
 | Whole client end to end (`client.ts`: portfolios, pool mixes, pension, linked organizations, forecast) | Ties on 94 cases from saved records alone |
+| API: every reference scenario run over HTTP from uploaded records and approved firm data | Ties on 94 cases + headline ranking, pension, VEBA, insurance; same tests pass on SQLite and Postgres |
 | Liquidity tiers, all-pools-together, holdings mix view, look-through, frontier library, quick review | To do |
 
 ## How the math is carried over

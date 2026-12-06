@@ -78,7 +78,8 @@ export function portfoliosFor(ws: Workspace, key: string, S: Settings): { linked
   return { linked: false, list: fallback(), why: L.why };
 }
 
-export function forecastClient(ws: Workspace, key: string, S: Settings, overrides: Overrides | null = null, depth = 0): ForecastResult {
+/** Everything the forecast needs for one client, assembled from the workspace (also what headline tests take). */
+export function forecastInputFor(ws: Workspace, key: string, S: Settings, overrides: Overrides | null = null, depth = 0): ForecastInput {
   const d = ws.clients[key]; if (!d) throw new Error(`no client ${key}`);
   const R = new Rules(d, S, overrides), WB = R.workbook, st = ws.proposals[key], set = st && ws.sets[st.cma];
   const poolMixes: ForecastInput['poolMixes'] = {};
@@ -106,9 +107,13 @@ export function forecastClient(ws: Workspace, key: string, S: Settings, override
       });
     }
   }
-  return runForecast({
+  return {
     client: d, settings: S, overrides, market: { cashYield: ws.cashYield ?? SIMPLE_CMA.cs.y },
     portfolios: portfoliosFor(ws, key, S), poolMixes, pensionContrib,
     linkIn: { flows, receivable }, knownClient: k => !!ws.clients[k],
-  });
+  };
+}
+
+export function forecastClient(ws: Workspace, key: string, S: Settings, overrides: Overrides | null = null, depth = 0): ForecastResult {
+  return runForecast(forecastInputFor(ws, key, S, overrides, depth));
 }

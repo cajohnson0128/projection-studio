@@ -4,9 +4,18 @@
   "private": true,
   "description": "Rebuilt tool: calculation engine, API and screens. Prototype, not for client use.",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "test": "node --test --experimental-strip-types engine/test/*.test.ts",
+    "test": "node --test --experimental-strip-types 'engine/test/*.test.ts' 'api/test/*.test.ts'",
+    "test:engine": "node --test --experimental-strip-types 'engine/test/*.test.ts'",
+    "test:api": "node --test --experimental-strip-types 'api/test/*.test.ts'",
+    "start": "node --experimental-strip-types api/bin/serve.ts",
+    "firm:create": "node --experimental-strip-types api/bin/admin.ts create-firm",
     "capture": "node parity/capture.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
