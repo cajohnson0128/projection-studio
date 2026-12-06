@@ -8,7 +8,7 @@ import { inputFromFixture } from './forecast.parity.test.ts';
 
 const FIX = path.join(import.meta.dirname, '..', '..', 'parity', 'fixtures');
 // Tests that need the pension / VEBA review and pool-stress engines; they join when those modules are ported.
-const PENDING = new Set(['tierstress', 'penfund', 'pencost', 'opebfund', 'opebyrs', 'opebcost']);
+const PENDING = new Set<string>();
 const near = (a: any, b: any) => (typeof b !== 'number' ? a === b || (a == null && b == null) : Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 1e-9));
 
 for (const f of fs.readdirSync(FIX).filter(f => f.endsWith('.json') && !f.startsWith('_')).sort()) {
@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(FIX).filter(f => f.endsWith('.json') && !f.starts
   for (const [cn, c] of Object.entries<any>(fx.cases)) {
     if (!c.ht) continue;
     test(`headline ${fx.id} / ${cn}`, () => {
-      const inp = inputFromFixture(c) as any;
+      const inp = { ...inputFromFixture(c), firmCma: fx.pension && fx.pension.cmaFC } as any;
       const all = allHeadlineTests(inp), bad: string[] = [];
       const want = new Map(c.ht.all.tests.map((t: any) => [t.t, t]));
       for (const t of all.tests as any[]) {

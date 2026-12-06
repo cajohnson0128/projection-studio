@@ -3,11 +3,12 @@
 import { create } from './headline.lifted.ts';
 import { runForecast, Rules, histYear, orgType, shockWeights } from './forecast.ts';
 import type { ForecastInput, Client } from './types.ts';
+import { pensionEngine, type FirmCma } from './pension.ts';
 
-function env(input: ForecastInput) {
-  const S = input.settings, R = (d: Client) => new Rules(d, S, null);
+function env(input: ForecastInput & { firmCma?: FirmCma | null }) {
+  const S = input.settings, R = (d: Client) => new Rules(d, S, null), PE = pensionEngine(input.firmCma ?? null);
   return create({
-    S, hv: histYear, mtype: orgType, portW: shockWeights,
+    S, hv: histYear, IAM: { penResult: PE.pension, opebResult: PE.veba }, mtype: orgType, portW: shockWeights,
     WBM: () => S.meth === 'workbook',
     SPOL: (d: Client) => R(d).spendPolicy, SPN: (d: Client) => R(d).spendYears,
     FLOOR: (d: Client) => R(d).floorDays, GDSCR: (d: Client) => R(d).dscrMin,
@@ -16,7 +17,7 @@ function env(input: ForecastInput) {
 }
 
 /** Every headline test on every portfolio: pass/fail, margin, short value. */
-export function allHeadlineTests(input: ForecastInput) {
+export function allHeadlineTests(input: ForecastInput & { firmCma?: FirmCma | null }) {
   const H = env(input), M = runForecast(input);
   return {
     nm: M.res.map(r => r.p.n), nobase: !!M.nobase,
@@ -28,7 +29,7 @@ export function allHeadlineTests(input: ForecastInput) {
 }
 
 /** The client's selected tests (up to five), ranked, with the headline title and theme order. */
-export function rankHeadlineTests(input: ForecastInput) {
+export function rankHeadlineTests(input: ForecastInput & { firmCma?: FirmCma | null }) {
   const H = env(input), M = runForecast(input), X = H.htest(M);
   return { order: X.all.map((x: any) => x.t), cls: X.all.map((x: any) => x.cls), themes: X.themes, title: X.title, cur: X.cur, rec: X.rec };
 }

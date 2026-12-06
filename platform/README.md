@@ -23,8 +23,11 @@ exactly which figures moved.
 | Financial forecast (operations, portfolio roll-forward, cash policy, pools, debt, foundation payout, for-profit tax, balance sheet, scenario shocks) | Ported; ties exactly on 94 client x scenario cases |
 | Portfolio statistics (CMA sets, correlations, holdings roll-up, blends, fees, yield, one-year stress) | Ported; ties on 24 proposal variants |
 | Monte Carlo, historical-factor stress | Ported; tie exactly |
-| Headline tests (16 + custom, ratio library, policy limits) and ranking | Lifted; tie on 94 cases (pool and pension tests wait for those modules) |
-| Pension, VEBA, insurance/captive, pool stress, holdings mix, frontier | To do |
+| Headline tests (all 22 incl. pool stress, pension and VEBA; ratio library; policy limits) and ranking | Lifted; tie on 94 cases |
+| Pension and VEBA reviews, contributions into the forecast | Lifted; tie on 6 plans + the golden pension example |
+| Insurance company and captive review | Lifted; tie on 4 records incl. the golden captive example |
+| Whole client end to end (`client.ts`: portfolios, pool mixes, pension, linked organizations, forecast) | Ties on 94 cases from saved records alone |
+| Liquidity tiers, all-pools-together, holdings mix view, look-through, frontier library, quick review | To do |
 
 ## How the math is carried over
 Forecast, portfolio statistics, Monte Carlo and stress tests are rewritten by hand as readable functions.

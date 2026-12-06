@@ -2,8 +2,8 @@
 // Extracts the dependency closure of <root> from the current build (minus the closure of <excludeRoot>,
 // which the rebuilt engine already provides), and writes a factory module via the same rules as gen-lift.
 const fs=require('fs'),cp=require('child_process');
-const [root,excl,out,envN,exp,header]=process.argv.slice(2);
-cp.execSync(`node deps.js ${root}`);const A=JSON.parse(fs.readFileSync(`deps-${root}.json`));
+const [root,excl,out,envN,exp,header,postFile]=process.argv.slice(2);const post=postFile?fs.readFileSync(postFile,'utf8'):'';
+const A0=[];for(const r of root.split(',')){cp.execSync(`node deps.js ${r}`);A0.push(...JSON.parse(fs.readFileSync(`deps-${r}.json`)))}const A=[...new Map(A0.map(x=>[x.s,x])).values()];
 let ex=new Set();if(excl!=='-'){for(const e of excl.split(',')){cp.execSync(`node deps.js ${e}`);JSON.parse(fs.readFileSync(`deps-${e}.json`)).forEach(x=>ex.add(x.s))}}
 const {js}=require('./build-js.js');
 const L=A.filter(x=>!ex.has(x.s)).sort((a,b)=>a.s-b.s);
@@ -16,6 +16,7 @@ ${header.split('|').map(l=>'// '+l).join('\n')}
 export function create(env) {
 const {${env.join(',')}} = env;
 ${body}
+${post}
 return {${exp}};
 }
 `);console.log('wrote',out,L.length,'decls');
