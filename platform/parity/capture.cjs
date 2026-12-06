@@ -6,7 +6,7 @@ const [SRC,ORGS,OUT]=process.argv.slice(2);
 const tmp=path.join(OUT,'_capture-page.html');fs.mkdirSync(OUT,{recursive:true});
 let html=fs.readFileSync(SRC,'utf8');const hook='IAM.info=k=>D[k];';
 const hook2='IAM.propCmp=k=>';if(!html.includes(hook)||html.split(hook2).length!==2)throw new Error('hook point not found');
-html=html.replace(hook2,"IAM._prop=k=>{const st=stateFor(k);return{st,set:{sl:SETS[st.cma].sl,C:SETS[st.cma].C},curOk:mixCalc(st,'cur').ok}};IAM._ref=()=>({blends:BLENDS,baseSet:FC_SLEEVES,stressDefaults:STRESS1});IAM._setSt=(k,st)=>{ALL.by[k]=st};"+hook2);
+html=html.replace(hook2,"IAM._prop=k=>{const st=stateFor(k);return{st,set:{sl:SETS[st.cma].sl,C:SETS[st.cma].C},curOk:mixCalc(st,'cur').ok}};IAM._ref=()=>({blends:BLENDS,baseSet:FC_SLEEVES,stressDefaults:STRESS1});IAM._setSt=(k,st)=>{ALL.by[k]=st};IAM._mcRun=mcRun;IAM._mixCalc=(k,side)=>mixCalc(stateFor(k),side);IAM._stressOf=m=>stressOf(m);IAM._STRESS=()=>STRESS;IAM._WB2FC=WB2FC;"+hook2);
 html=html.replace(hook,hook+'IAM._M=()=>model();IAM._S=()=>S;IAM._D=()=>D;IAM._ports=()=>ports();IAM._penCF=(d,n)=>penCF(d,shockP(d),n);IAM._mix=(q,k)=>mixOf(q,k);IAM._li=(k)=>linkInFlows(D[k],k,HZ());IAM._psIx=k=>psIx(k);IAM._inr=k=>linkIn(k).reduce((a,x)=>a+(+x.l.inrcv||0),0);');fs.writeFileSync(tmp,html);
 const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'&&!isFinite(v)?String(v):v));
 (async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -35,6 +35,14 @@ const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='number'&&!isFinite
    for(const [vn,f] of Object.entries(V)){const st=JSON.parse(JSON.stringify(base));f(st);const ix=st.__ix||null;delete st.__ix;IAM._setSt(k,st);let o;try{o=IAM.prop(k,ix||undefined)}catch(e){o={err:String(e)}}
     out.push({id:who+'/'+vn,st:JSON.parse(JSON.stringify(IAM._prop(k).st)),ix,curOk:IAM._prop(k).curOk,set:IAM._prop(k).set,out:o})}
    IAM._setSt(k,base);return out},who))}
+ const mc=await p.evaluate(()=>{const out=[];const P=[{n:'A',r:.07,v:.12,cost:.004},{n:'B',r:.055,v:.08,cost:.002},{n:'C',r:.09,v:.2,cost:0}];
+   const O=[{yrs:10,n:2000,pct:.045,infl:.025,start:1e6},{yrs:5,n:1000,pct:.05,infl:.03,start:2.5e7,h0:[.9,.95,1],nAvg:3},{yrs:20,n:500,pct:.04,infl:.02,start:5e5,h0:[1.1,1],nAvg:5}];
+   O.forEach(o=>out.push({ps:P,o,res:IAM._mcRun(P,o).map(r=>({...r}))}));return out});
+ fs.writeFileSync(path.join(OUT,'_montecarlo.json'),JSON.stringify(clean(mc)));
+ const sx=await p.evaluate(()=>{const out=[];const k=IAM._S().client;for(const side of ['cur','rec']){const m=IAM._mixCalc(k,side);if(m.ok)out.push({side,sub:m.sub.map(x=>({id:x.id,n:x.n,w:x.w})),res:IAM._stressOf(m)})}
+   out.push({side:'mixed',sub:[{id:'EQ-LC',n:'wb lc',w:.4},{id:'FC-GOV',n:'gov',w:.3},{id:'PR-EQ',n:'pe',w:.2},{id:'ZZ',n:'none',w:.1}],res:IAM._stressOf({sub:[{id:'EQ-LC',n:'wb lc',w:.4},{id:'FC-GOV',n:'gov',w:.3},{id:'PR-EQ',n:'pe',w:.2},{id:'ZZ',n:'none',w:.1}]})});
+   return{table:IAM._STRESS(),wb2fc:IAM._WB2FC,cases:out}});
+ fs.writeFileSync(path.join(OUT,'_stress.json'),JSON.stringify(clean(sx)));
  fs.writeFileSync(path.join(OUT,'_proposal-variants.json'),JSON.stringify({ref:await p.evaluate(()=>IAM._ref()),cases:clean(pv)}));
  for(const f of fs.readdirSync(ORGS).filter(f=>f.endsWith('.json')).sort()){const j=JSON.parse(fs.readFileSync(path.join(ORGS,f),'utf8'));
   await p.evaluate(j=>{if(j.linked)Object.keys(j.linked).forEach(x=>IAM.putClient(x,j.linked[x]));IAM.putClient(j.key,j.data);IAM.pick(j.key)},j);await p.waitForTimeout(300);
