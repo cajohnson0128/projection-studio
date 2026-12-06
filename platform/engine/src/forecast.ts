@@ -200,7 +200,7 @@ export class Rules {
 }
 
 /** Split of a portfolio used for shocks: public equity, private assets, fixed income and its duration. */
-function shockWeights(p: PortfolioInput) {
+export function shockWeights(p: PortfolioInput) {
   if (p.grp) return { eq: p.grp['Public equity'] || 0, priv: p.grp['Private assets'] || 0, fi: p.grp['Fixed income'] || 0, dur: p.dur || 6 };
   return { eq: (p.w && p.w.eq) || 0, priv: 0, fi: (p.w && p.w.bd) || 0, dur: 6 };
 }
@@ -351,7 +351,7 @@ export function runForecast(input: ForecastInput): ForecastResult {
       val = end; B.push(end);
     });
     const br = rows.find(x => x.gap > 0 || x.dscr < R.dscrMin || x.spend > R.spendCap);
-    return { name: p.n, st, fee, rn, rg, rows, open, pools0: PO.length, breach: br ? br.yr : null, peak: Math.max(...rows.map(x => x.gap)), inc5: rows.slice(0, 5).reduce((a, x) => a + x.dist, 0) };
+    return { name: p.n, p, st, fee, rn, rg, rows, open, pools0: PO.length, breach: br ? br.yr : null, peak: Math.max(...rows.map(x => x.gap)), inc5: rows.slice(0, 5).reduce((a, x) => a + x.dist, 0) };
   });
-  return { ops, res, capex, share, DS, ppeK, linked: PLL, nobase: PLL && NB, shlen: SLN, fdn: FD };
+  return { d, ops, res, capex, share, DS, ppeK, linked: PLL, nobase: PLL && NB, shlen: SLN, fdn: FD };
 }

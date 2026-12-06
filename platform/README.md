@@ -22,4 +22,13 @@ exactly which figures moved.
 |---|---|
 | Financial forecast (operations, portfolio roll-forward, cash policy, pools, debt, foundation payout, for-profit tax, balance sheet, scenario shocks) | Ported; ties exactly on 94 client x scenario cases |
 | Portfolio statistics (CMA sets, correlations, holdings roll-up, blends, fees, yield, one-year stress) | Ported; ties on 24 proposal variants |
-| Monte Carlo, stress tests, headline tests, pension, insurance/captive, holdings mix, frontier | To do |
+| Monte Carlo, historical-factor stress | Ported; tie exactly |
+| Headline tests (16 + custom, ratio library, policy limits) and ranking | Lifted; tie on 94 cases (pool and pension tests wait for those modules) |
+| Pension, VEBA, insurance/captive, pool stress, holdings mix, frontier | To do |
+
+## How the math is carried over
+Forecast, portfolio statistics, Monte Carlo and stress tests are rewritten by hand as readable functions.
+Larger libraries (headline tests and the bank-style ratio library so far) are lifted verbatim from the
+current build by `tools/lift.js` into `*.lifted.ts` factories, with page globals replaced by explicit
+inputs, so they tie exactly from day one; each is then rewritten readably under the same parity tests.
+`BUILD=<standalone.html> node tools/lift.js <root> <exclude> <out.ts> <env> <exports> <header>`.

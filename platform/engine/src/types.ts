@@ -49,5 +49,5 @@ export interface ForecastInput {
 }
 export interface OpsYear { yr: number; rev: number; cost: number; core: number; gifts: number; other: number; direct: number; admin: number; surplus: number; cashOpex: number; dep: number; capex: number; lin: number }
 export type ResultRow = Record<string, any> & { yr: number; end: number; dist: number; gap: number; dscr: number; spend: number };
-export interface PortfolioResult { name: string; st: PortfolioStats; fee: number; rn: number; rg: number; rows: ResultRow[]; open: Record<string, number | null>; pools0: number; breach: number | null; peak: number; inc5: number }
-export interface ForecastResult { ops: OpsYear[]; res: PortfolioResult[]; capex: number; share: number; DS: any[]; ppeK: boolean; linked: boolean; nobase: boolean; shlen: number; fdn: boolean }
+export interface PortfolioResult { name: string; p: PortfolioInput; st: PortfolioStats; fee: number; rn: number; rg: number; rows: ResultRow[]; open: Record<string, number | null>; pools0: number; breach: number | null; peak: number; inc5: number }
+export interface ForecastResult { d: Client; ops: OpsYear[]; res: PortfolioResult[]; capex: number; share: number; DS: any[]; ppeK: boolean; linked: boolean; nobase: boolean; shlen: number; fdn: boolean }
