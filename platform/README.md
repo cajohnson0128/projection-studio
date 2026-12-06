@@ -21,5 +21,5 @@ exactly which figures moved.
 | Engine area | Status |
 |---|---|
 | Financial forecast (operations, portfolio roll-forward, cash policy, pools, debt, foundation payout, for-profit tax, balance sheet, scenario shocks) | Ported; ties exactly on 94 client x scenario cases |
-| Portfolio statistics (CMA sets, correlations, fees, stress) | Next |
+| Portfolio statistics (CMA sets, correlations, holdings roll-up, blends, fees, yield, one-year stress) | Ported; ties on 24 proposal variants |
 | Monte Carlo, stress tests, headline tests, pension, insurance/captive, holdings mix, frontier | To do |
