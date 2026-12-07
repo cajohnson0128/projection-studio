@@ -72,6 +72,22 @@ export const FIRM_DATA_KINDS: Record<string, { title: string; check: Checker; re
       return o;
     }),
   },
+  ladder_rules: {
+    title: 'Liquidity ladder: rules per rung (time to cash, worst one-year loss, horizon), candidate mixes with their rates, refill rules', required: false,
+    check: d => {
+      const o: Check[] = []; if (!d || typeof d !== 'object') return [err('Send an object.')];
+      for (const [k, r] of Object.entries<any>(d.rules || {})) {
+        if (!['operating', 'opReserve', 'strategic', 'longTerm'].includes(k)) o.push(err(`Unknown rung ${k}.`));
+        for (const f of ['timeToCashDays', 'maxLoss', 'horizonYears']) if (r[f] != null && (!num(r[f]) || r[f] < 0)) o.push(err(`${k}.${f} must be a number of zero or more.`));
+        if (num(r.maxLoss) && r.maxLoss > 1) o.push(warn(`${k}.maxLoss ${r.maxLoss} looks like a percent, not a decimal.`));
+      }
+      if (d.candidates != null) {
+        if (!Array.isArray(d.candidates) || !d.candidates.length) o.push(err('candidates must be a non-empty list.'));
+        else d.candidates.forEach((c: any, i: number) => { for (const f of ['r', 'v', 'eq', 'fi', 'dur', 'daysToCash', 'minHorizonYears']) if (!num(c?.[f])) o.push(err(`Candidate ${c?.id || i + 1}: ${f} must be a number.`)); if (!c?.id || !c?.n) o.push(err(`Candidate ${i + 1}: needs id and n (name).`)); });
+      }
+      return o;
+    },
+  },
   market: {
     title: 'Market rates the forecast uses (cash yield)', required: false,
     check: d => (d && d.cashYield != null && !num(d.cashYield) ? [err('cashYield must be a number (decimal, e.g. 0.03).')] : []),
@@ -88,5 +104,6 @@ export interface ActiveFirmData {
   sets: Record<string, CmaSet>; firmCma: FirmCma; ref: ProposalRefData;
   simplePorts: { n: string; w: { eq: number; bd: number; cs: number }; stress: number }[];
   market: { cashYield?: number };
+  ladder?: any;
   versions: Record<string, number>;
 }

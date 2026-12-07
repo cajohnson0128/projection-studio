@@ -106,7 +106,7 @@ export async function activeFirmData(db: Db, firmId: string): Promise<ActiveFirm
     if (r) { got[k] = r.data; versions[k] = r.version; } else if (def.required) missing.push(k);
   }
   if (missing.length) throw new HttpError(409, `Firm data not yet approved: ${missing.join(', ')}.`, { missing });
-  return { sets: got.cma_sets, firmCma: got.primary_cma, ref: got.proposal_ref, simplePorts: got.simple_portfolios, market: got.market || {}, versions };
+  return { sets: got.cma_sets, firmCma: got.primary_cma, ref: got.proposal_ref, simplePorts: got.simple_portfolios, market: got.market || {}, ladder: got.ladder_rules, versions };
 }
 
 // ---- runs ---------------------------------------------------------------------------------------

@@ -6,12 +6,14 @@ import { allHeadlineTests, rankHeadlineTests } from '../../engine/src/headline.t
 import { monteCarlo, type McOptions } from '../../engine/src/montecarlo.ts';
 import { pensionEngine } from '../../engine/src/pension.ts';
 import { insuranceEngine } from '../../engine/src/insurance.ts';
+import { tierReview, allPoolsTogether } from '../../engine/src/liquidity.ts';
+import { ladderReview, type LadderPolicy } from '../../engine/src/ladder.ts';
 import type { Settings, Overrides } from '../../engine/src/types.ts';
 import type { Db } from './db.ts';
 import { activeFirmData, HttpError, saveRun } from './store.ts';
 
 export const ENGINE_VERSION = 'engine-0.1.0';
-export const RUN_TYPES = ['forecast', 'headline', 'montecarlo', 'pension', 'veba', 'insurance'] as const;
+export const RUN_TYPES = ['forecast', 'headline', 'montecarlo', 'pension', 'veba', 'insurance', 'ladder', 'liquidity', 'pools'] as const;
 export type RunType = typeof RUN_TYPES[number];
 
 /** The current tool's starting settings for a client (Financial forecast defaults). */
@@ -28,12 +30,12 @@ export async function workspaceFor(db: Db, firmId: string) {
   const clients: Workspace['clients'] = {}, proposals: Workspace['proposals'] = {}, versions: Record<string, number> = {};
   for (const r of rows) { (r.kind === 'client' ? clients : proposals)[r.rkey] = JSON.parse(r.data); versions[`${r.kind}:${r.rkey}`] = r.version; }
   const ws: Workspace = { clients, proposals, sets: F.sets, ref: F.ref, firmCma: F.firmCma, simplePorts: F.simplePorts, cashYield: F.market.cashYield };
-  return { ws, recordVersions: versions, firmDataVersions: F.versions };
+  return { ws, recordVersions: versions, firmDataVersions: F.versions, ladder: F.ladder };
 }
 
-export interface RunRequest { type: RunType; settings?: Partial<Settings>; overrides?: Overrides | null; montecarlo?: Partial<McOptions> }
+export interface RunRequest { type: RunType; settings?: Partial<Settings>; overrides?: Overrides | null; montecarlo?: Partial<McOptions>; ladder?: LadderPolicy; stress?: string; portfolio?: number }
 
-export function execute(ws: Workspace, key: string, req: RunRequest) {
+export function execute(ws: Workspace, key: string, req: RunRequest, firm: { ladder?: any } = {}) {
   const d = ws.clients[key]; if (!d) throw new HttpError(404, `No client ${key}.`);
   const S = { ...DEFAULT_SETTINGS, ...(req.settings || {}), client: key } as Settings;
   const input = () => forecastInputFor(ws, key, S, req.overrides ?? null);
@@ -58,16 +60,24 @@ export function execute(ws: Workspace, key: string, req: RunRequest) {
       if (!r) throw new HttpError(422, 'This client has no insurance record with surplus and premium figures.');
       return r;
     }
+    case 'ladder': {
+      // The client's own ladder policy (saved on its record as `ladder`) with any changes sent in this request.
+      const pol = { ...((d as any).ladder || {}), ...(req.ladder || {}) };
+      if (pol.stress && !['gfc', 'covid', 'infl22', 'gfc3'].includes(pol.stress)) throw new HttpError(400, 'stress must be one of gfc, covid, infl22, gfc3.');
+      return ladderReview(ws, key, S, { policy: pol, firm: firm.ladder, ri: req.portfolio });
+    }
+    case 'liquidity': { const { M, Ms, ...T } = tierReview(ws, key, S, { stress: req.stress, ri: req.portfolio }); void M; void Ms; return T; }
+    case 'pools': return { current: allPoolsTogether(ws, key, S, 'cur'), recommended: allPoolsTogether(ws, key, S, 'rec') };
     default: throw new HttpError(400, `Unknown run type. Use one of: ${RUN_TYPES.join(', ')}.`);
   }
 }
 
 /** Runs and stores the result with the versions it used. */
 export async function runAndSave(db: Db, firmId: string, key: string, req: RunRequest, actor: string, save = true) {
-  const { ws, recordVersions, firmDataVersions } = await workspaceFor(db, firmId);
-  const result = execute(ws, key, req);
+  const { ws, recordVersions, firmDataVersions, ladder } = await workspaceFor(db, firmId);
+  const result = execute(ws, key, req, { ladder });
   const used = Object.fromEntries(Object.entries(recordVersions).filter(([k]) => k.endsWith(`:${key}`) || ((ws.clients[k.split(':')[1]]?.links || []).some(l => l.to === key))));
-  const inputs = { type: req.type, settings: req.settings || {}, overrides: req.overrides ?? null, montecarlo: req.montecarlo, records: used, firmData: firmDataVersions };
+  const inputs = { type: req.type, settings: req.settings || {}, overrides: req.overrides ?? null, montecarlo: req.montecarlo, ladder: req.ladder, stress: req.stress, portfolio: req.portfolio, records: used, firmData: firmDataVersions };
   const meta = save ? await saveRun(db, firmId, key, req.type, inputs, result, ENGINE_VERSION, actor) : { id: null, created_at: new Date().toISOString() };
   return { ...meta, client: key, type: req.type, engine_version: ENGINE_VERSION, inputs, result, label: 'Prototype, not for client use.' };
 }

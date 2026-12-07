@@ -172,3 +172,26 @@ test('the audit trail records who did what, for the firm\'s admins only', async 
   for (const a of ['auth.login', 'client.save', 'proposal.save', 'firm_data.draft', 'firm_data.approve', 'key.create', 'key.revoke', 'import.applied', 'user.add']) assert.ok(acts.has(a), a);
   assert.ok(log.every((x: any) => !String(x.actor).includes('beta.example')));
 });
+
+test("liquidity ladder over the API: the client's policy, firm rules, and a saved run", async () => {
+  // Andy's example as the client's saved policy.
+  const c = (await A.get(`/v1/clients/${LKEY}`)).body;
+  assert.equal((await A.put(`/v1/clients/${LKEY}`, { ...c.data, ladder: { operating: { basis: 'policy', days: 180 }, opReserve: { basis: 'policy', months: 12 } } })).status, 200);
+  const r = await A.post(`/v1/clients/${LKEY}/runs`, { type: 'ladder' });
+  assert.equal(r.status, 201, JSON.stringify(r.body).slice(0, 300));
+  const L = r.body.result;
+  assert.deepEqual(L.rungs.map((x: any) => x.rung), ['operating', 'opReserve', 'strategic', 'longTerm']);
+  assert.ok(Math.abs(L.rungs[0].policyTarget - 180 * L.expensesPerDay) < 1e-6 && Math.abs(L.rungs[1].policyTarget - 365 * L.expensesPerDay) < 1e-6);
+  assert.equal(L.rungs[0].recommended.id, 'tbill');
+  // Firm rules are firm data: a stricter operating rule (no T-bills: same-day cash only) changes the pick once approved.
+  const d = await A.post('/v1/firm-data/ladder_rules', { data: { rules: { operating: { timeToCashDays: 0, maxLoss: 0, horizonYears: 0.25 } } } });
+  assert.deepEqual(d.body.checks, []);
+  assert.equal((await A2.post(`/v1/firm-data/ladder_rules/versions/${d.body.version}/approve`)).status, 200);
+  const r2 = await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type: 'ladder', ladder: { stress: 'covid' } });
+  assert.equal(r2.body.result.rungs[0].recommended.id, 'dep');
+  assert.equal(r2.body.result.stress, 'covid');
+  assert.equal(r2.body.inputs.firmData.ladder_rules, d.body.version);
+  assert.equal((await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type: 'ladder', ladder: { stress: 'nope' } })).status, 400);
+  assert.equal((await A.post(`/v1/firm-data/ladder_rules`, { data: { rules: { operating: { maxLoss: -1 } } } })).body.checks[0].level, 'error');
+  for (const type of ['liquidity', 'pools']) assert.equal((await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type })).status, 201, type);
+});

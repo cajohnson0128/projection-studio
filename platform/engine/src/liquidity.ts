@@ -113,7 +113,7 @@ export function tierReview(ws: Workspace, key: string, S: Settings, o: TierOptio
   const sn = stressName(stress);
   const head = gapS > 0.5 ? `A ${sn} would leave operating cash ${K(gapS)} below the ${fl}-day floor in FY${gapY}`
     : ex > Math.max(50, 0.1 * want) ? `Reserves cover a ${sn} with about ${K(ex)} to spare` : `Operating and reserve cash cover a ${sn} without selling long-term assets`;
-  return { stress, sn, head, callN: calls, ri, fl, pol, P: P.map(p => ({ id: p.q.id, t: p.t, bal: p.bal, liq: p.liq, cap: p.cap, mx: p.mx })), cur, av, opT, resT, resB, nS, nB, gapS, gapY, ltDown, ex, exYr, exN, rT, rL, walk, lad, tot, want, locked, rName: r.p.n, rOpen: r.open, M, Ms };
+  return { stress, sn, head, callN: calls, ri, fl, pol, P: P.map(p => ({ id: p.q.id, t: p.t, bal: p.bal, liq: p.liq, cap: p.cap, mx: p.mx })), cur, av, opT, resT, resB, nS, nB, gapS, gapY, ltDown, ex, exYr, exN, rT, rL, walk, lad, tot, want, locked, rName: r.p.n, rOpen: r.open, ltPrivate: 1 - pub, M, Ms };
 }
 
 // ---- all pools together in one severe market year -------------------------------------------------

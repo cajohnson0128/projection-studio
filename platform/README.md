@@ -21,7 +21,7 @@ matches it. Plan for Andy: https://claude.ai/artifact/WQjk9w2xfG44y3GrDr3mp6
   stress defaults, fallback portfolios, market rates. Uploaded as drafts, checked (shape, symmetric and
   positive semi-definite correlations, weights), approved by an admin (by a second person when the firm's
   `twoPersonApproval` setting is on, the default). Runs use the newest approved version.
-- **Runs** (`runs.ts`): forecast, headline tests, Monte Carlo, pension, VEBA, insurance. Each saved run
+- **Runs** (`runs.ts`): forecast, headline tests, Monte Carlo, pension, VEBA, insurance, ladder, liquidity tiers, all pools together. Each saved run
   records the client/proposal versions and firm-data versions it used, and the engine version.
 - **Sign-in** (`auth.ts`): people sign in with email + password (scrypt hashes, 12-hour sessions,
   HttpOnly cookie or Bearer token, lock-out after 5 failures for 15 minutes); roles admin / analyst /
@@ -57,7 +57,9 @@ exactly which figures moved.
 | Insurance company and captive review | Lifted; tie on 4 records incl. the golden captive example |
 | Whole client end to end (`client.ts`: portfolios, pool mixes, pension, linked organizations, forecast) | Ties on 94 cases from saved records alone |
 | API: every reference scenario run over HTTP from uploaded records and approved firm data | Ties on 94 cases + headline ranking, pension, VEBA, insurance; same tests pass on SQLite and Postgres |
-| Liquidity tiers, all-pools-together, holdings mix view, look-through, frontier library, quick review | To do |
+| Liquidity tiers and all pools together in one bad year (`liquidity.ts`) | Ported; tie on 13 clients x 4 stresses x current/recommended + variants |
+| Liquidity ladder (`ladder.ts`, new; Andy approved 7 Dec 2026): four rungs (operating, operating reserve, strategic reserve, long-term), per-rung target basis (policy days/months/dollars, stress-sized, or larger), per-rung mix pick (time to cash, worst one-year loss, horizon), return now vs recommended, stress walk with tapping order and refill rules, cost of over-holding | New; defaults reproduce the current tool's liquidity targets on every client and stress; rule values and candidate mixes are firm data (`ladder_rules`) |
+| Holdings mix view, look-through, frontier library, quick review, firm fee schedule | To do |
 
 ## How the math is carried over
 Forecast, portfolio statistics, Monte Carlo and stress tests are rewritten by hand as readable functions.

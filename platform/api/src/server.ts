@@ -96,7 +96,7 @@ export function createApp(db: Db, opt: AppOptions = {}) {
       } },
 
     // ---- runs -----------------------------------------------------------------------------------
-    { method: 'POST', path: '/v1/clients/:key/runs', role: 'viewer', tag: 'Runs', summary: `Run the engine on a client: ${RUN_TYPES.join(', ')}. Saved with the versions used (?save=false to skip saving)`, body: '{type, settings?, overrides?, montecarlo?}',
+    { method: 'POST', path: '/v1/clients/:key/runs', role: 'viewer', tag: 'Runs', summary: `Run the engine on a client: ${RUN_TYPES.join(', ')}. Saved with the versions used (?save=false to skip saving)`, body: '{type, settings?, overrides?, montecarlo?, ladder? (rung policies: {stress, operating:{basis, days|months|amount}, opReserve:{…}, strategic:{…}}), stress?, portfolio?}',
       h: async c => {
         const b = (await c.body()) as RunRequest; if (!b || !RUN_TYPES.includes(b.type)) throw new HttpError(400, `type must be one of ${RUN_TYPES.join(', ')}.`);
         if (!(await S.getRecord(db, c.p.firmId, 'client', c.params.key))) throw new HttpError(404, `No client ${c.params.key}.`);
