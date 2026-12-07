@@ -5,7 +5,7 @@ import { runForecast, Rules } from './forecast.ts';
 import { forecastPortfolios, holdingsSummary, partsOf, correlation, type CmaSet, type ProposalRefData, type ProposalState } from './portfolio.ts';
 import { pensionEngine, type FirmCma } from './pension.ts';
 import { SIMPLE_CMA, SIMPLE_COR } from './defaults.ts';
-import type { Client, ForecastInput, ForecastResult, Overrides, PoolMix, Settings, PortfolioInput } from './types.ts';
+import type { Pool, Client, ForecastInput, ForecastResult, Overrides, PoolMix, Settings, PortfolioInput } from './types.ts';
 
 export interface Workspace {
   clients: Record<string, Client>;
@@ -57,6 +57,13 @@ export function poolMixFromHoldings(st: ProposalState, set: CmaSet, ref: Proposa
   return { n: 'From holdings', r, v: Math.sqrt(Math.max(0, v2)), eq, fi, dur: fi > 0 && dk && ds > 0 ? ds / fi : 4, fee: fk ? fmv / tot : 0 };
 }
 
+/** How a pool is invested today ('cur') or as recommended ('rec'): a standard mix, or its tagged holdings. */
+export function poolMix(ws: Workspace, key: string, q: Pool, side: 'cur' | 'rec'): PoolMix {
+  const c = q[side] as string, st = ws.proposals[key], set = st && ws.sets[st.cma];
+  if (c === 'hold' && st && set) { const m = poolMixFromHoldings(st, set, ws.ref, q.id!); if (m) return m; }
+  return POOL_MIXES[c === 'hold' ? (side === 'cur' ? 'mm' : 'stfi') : c] || POOL_MIXES.mm;
+}
+
 /** Which proposal slots the forecast shows (Current + chosen recommendation, or the team's picks). */
 function proposalSlots(d: Client, st: ProposalState): number[] | null {
   const ps = d.pset || { base: 'cur' }, cmp = st.cmp;
@@ -83,14 +90,7 @@ export function forecastInputFor(ws: Workspace, key: string, S: Settings, overri
   const d = ws.clients[key]; if (!d) throw new Error(`no client ${key}`);
   const R = new Rules(d, S, overrides), WB = R.workbook, st = ws.proposals[key], set = st && ws.sets[st.cma];
   const poolMixes: ForecastInput['poolMixes'] = {};
-  for (const q of (d.pools || []).filter(q => +q.bal > 0)) {
-    const one = (side: 'cur' | 'rec'): PoolMix => {
-      const c = q[side] as string;
-      if (c === 'hold' && st && set) { const m = poolMixFromHoldings(st, set, ws.ref, q.id!); if (m) return m; }
-      return POOL_MIXES[c === 'hold' ? (side === 'cur' ? 'mm' : 'stfi') : c] || POOL_MIXES.mm;
-    };
-    poolMixes[q.id!] = { cur: one('cur'), rec: one('rec') };
-  }
+  for (const q of (d.pools || []).filter(q => +q.bal > 0)) poolMixes[q.id!] = { cur: poolMix(ws, key, q, 'cur'), rec: poolMix(ws, key, q, 'rec') };
   let pensionContrib: number[] | null = null;
   if (!WB) { try { const SK = R.shocks(); pensionContrib = pensionEngine(ws.firmCma).contributionsNet(d, { eq: SK.eq || 0, rate: SK.rate || 0, shlen: R.shockYears, N: 10 }); } catch { pensionContrib = null; } }
   const n = R.horizon, flows = Array(n).fill(0); let receivable = 0;
