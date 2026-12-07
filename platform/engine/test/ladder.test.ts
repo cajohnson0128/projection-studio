@@ -103,3 +103,17 @@ test('pools land on the right rung; walled-off money is never counted', () => {
     assert.deepEqual(L.rungs.map(r => r.rung), [...RUNGS]);
   }
 });
+
+test('before and after for the deck: ladder, liquidity in days, stress result and return', () => {
+  for (const fx of all) {
+    const ws = wsOf(fx), S = fx.cases.base.settings;
+    const L = ladderReview(ws, S.client, S, { policy: { operating: { basis: 'policy', days: 180 }, opReserve: { basis: 'policy', days: 365 } } }), B = L.beforeAfter;
+    assert.equal(B.rungs.length, 4);
+    B.rungs.forEach((r, i) => { assert.ok(near(r.before, L.rungs[i].held) && near(r.after, L.rungs[i].target)); assert.ok(near(r.daysAfter * L.expensesPerDay, r.after, 1e-6)); });
+    assert.ok(near(B.returns.after$ - B.returns.before$, L.returnGain, 1e-6));
+    assert.ok(near(B.liquidity.operatingDays.after, L.rungs[0].target / L.expensesPerDay));
+    for (let i = 1; i < B.liquidity.reach.length; i++) assert.ok(B.liquidity.reach[i].now >= B.liquidity.reach[i - 1].now - 1e-9 && B.liquidity.reach[i].proposed >= B.liquidity.reach[i - 1].proposed - 1e-9, 'reach grows with time');
+    const lastR = B.liquidity.reach.at(-1)!; assert.ok(near(lastR.proposed, L.rungs[0].target + L.rungs[1].target + L.rungs[2].target, 1e-3));
+    assert.equal(B.liquidity.stress.after.holds, L.stressWalk.recommended.holds);
+  }
+});

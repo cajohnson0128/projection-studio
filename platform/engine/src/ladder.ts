@@ -115,16 +115,17 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
   // ---- what is held today, rung by rung ----------------------------------------------------------
   const r0 = M.res[0], rR = M.res[Math.min(ri, M.res.length - 1)], cur0 = M.nobase ? rR : r0;
   const pools = (d.pools || []) as Pool[];
-  const held: Record<Rung, { amt: number; ret$: number; eq$: number; pools: { id?: string; n?: string; bal: number; mix: string }[] }> = Object.fromEntries(RUNGS.map(k => [k, { amt: 0, ret$: 0, eq$: 0, pools: [] }])) as any;
+  const held: Record<Rung, { amt: number; ret$: number; eq$: number; pools: { id?: string; n?: string; bal: number; mix: string; daysToCash: number }[] }> = Object.fromEntries(RUNGS.map(k => [k, { amt: 0, ret$: 0, eq$: 0, pools: [] }])) as any;
   const walled: { n?: string; bal: number; why: string }[] = [];
-  const cash = r0.open.rs || 0; held.operating.amt += cash; held.operating.ret$ += cash * cy; held.operating.pools.push({ n: 'Cash and equivalents', bal: cash, mix: 'Cash' });
-  const ltPort = +d.port || 0; held.longTerm.amt += ltPort; held.longTerm.ret$ += ltPort * geo({ r: cur0.st.r, v: cur0.st.v, fee: cur0.fee }, WB); held.longTerm.pools.push({ n: 'Investment portfolio', bal: ltPort, mix: cur0.p.n });
+  const cash = r0.open.rs || 0; held.operating.amt += cash; held.operating.ret$ += cash * cy; held.operating.pools.push({ n: 'Cash and equivalents', bal: cash, mix: 'Cash', daysToCash: 0 });
+  const ltPort = +d.port || 0; held.longTerm.amt += ltPort; held.longTerm.ret$ += ltPort * geo({ r: cur0.st.r, v: cur0.st.v, fee: cur0.fee }, WB); held.longTerm.pools.push({ n: 'Investment portfolio', bal: ltPort, mix: cur0.p.n, daysToCash: 2 });
   for (const q of pools) {
     const b = +q.bal || 0; if (!(b > 0)) continue;
     const g = rungOf(q);
     if (g === 'walled') { walled.push({ n: q.n, bal: b, why: (q.ent || 'self') !== 'self' ? 'held by a related entity' : poolTier(q) }); continue; }
     const m = poolMix(ws, key, q, M.nobase ? 'rec' : 'cur');
-    held[g].amt += b; held[g].ret$ += b * geo(m, WB); held[g].eq$ += b * (+m.eq || 0); held[g].pools.push({ id: q.id, n: q.n, bal: b, mix: m.n });
+    held[g].amt += b; held[g].ret$ += b * geo(m, WB); held[g].eq$ += b * (+m.eq || 0); const side = M.nobase ? 'rec' : 'cur', cid = q[side] as string, cand = F.candidates.find(c => c.id === cid);
+    held[g].pools.push({ id: q.id, n: q.n, bal: b, mix: m.n, daysToCash: cand ? cand.daysToCash : cid === 'hold' ? 2 : 1 });
   }
 
   // ---- targets -----------------------------------------------------------------------------------
@@ -220,8 +221,31 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
   for (const r of rungs) if (r.recommended && 'passes' in r.recommended && !r.recommended.passes) notes.push(`${r.name}: no mix on the firm's list meets all three rules; the safest one is shown.`);
   void short;
 
+  // ---- before and after, as the deck shows it (liquidity in days of expenses, return in dollars a year) ----
+  const BUCKETS: [string, number][] = [['Same day', 0], ['Within a week', 7], ['Within a month', 30], ['Within a quarter', 91], ['Within a year', 365]];
+  const nowItems = (['operating', 'opReserve', 'strategic'] as Rung[]).flatMap(k => held[k].pools.map(p => ({ amt: p.bal, days: p.daysToCash })));
+  const recItems = (['operating', 'opReserve', 'strategic'] as Rung[]).map(k => ({ amt: target[k], days: rec[k as 'operating'].pick.daysToCash }));
+  const reach = BUCKETS.map(([n, b]) => {
+    const now = nowItems.filter(x => x.days <= b).reduce((a, x) => a + x.amt, 0), proposed = recItems.filter(x => x.days <= b).reduce((a, x) => a + x.amt, 0);
+    return { n, withinDays: b, now, proposed, daysNow: now / day, daysProposed: proposed / day };
+  });
+  const sum = (o: Record<Rung, number>, ks: Rung[]) => ks.reduce((a, k) => a + o[k], 0), heldAmt = Object.fromEntries(RUNGS.map(k => [k, held[k].amt])) as Record<Rung, number>;
+  const beforeAfter = {
+    rungs: rungs.map(r => ({ rung: r.rung, name: r.name, before: r.held, after: r.target, change: r.change, daysBefore: r.held / day, daysAfter: r.target / day,
+      mixBefore: r.pools.map(p => p.mix).filter((x, i, a) => a.indexOf(x) === i).join(', ') || '–', mixAfter: r.recommended.n, returnBefore$: r.nowReturn$, returnAfter$: r.recReturn$, rateBefore: r.nowRate, rateAfter: r.recRate })),
+    transfers,
+    liquidity: {
+      operatingDays: { before: heldAmt.operating / day, after: target.operating / day },
+      reserveDays: { before: (heldAmt.operating + heldAmt.opReserve) / day, after: (target.operating + target.opReserve) / day },
+      allLadderDays: { before: sum(heldAmt, ['operating', 'opReserve', 'strategic']) / day, after: sum(target, ['operating', 'opReserve', 'strategic']) / day },
+      reach, stressNeedDays: stressTotal / day, floorDays: T.fl,
+      stress: { name: stressName(stress), before: { holds: sNow.holds, forcedSale: sNow.forcedSale, lowestDays: sNow.minDays }, after: { holds: sRec.holds, forcedSale: sRec.forcedSale, lowestDays: sRec.minDays, topUp: sRec.topUp ?? null } },
+    },
+    returns: { before$: now$, after$: rec$, change$: rec$ - now$, overHoldCost$: overHold.policyCost, heldExcessCost$: overHold.heldCost, basis: 'Expected return after fees (geometric), dollars a year; market assumptions are placeholders.' },
+  };
+
   return {
-    label: 'Prototype, not for client use.', stress, stressName: stressName(stress), portfolio: rR.p.n, expensesPerDay: day, floorDays: T.fl, floor: floor$, stressNeed: stressTotal, firstYearNeed: yr1,
+    label: 'Prototype, not for client use.', beforeAfter, stress, stressName: stressName(stress), portfolio: rR.p.n, expensesPerDay: day, floorDays: T.fl, floor: floor$, stressNeed: stressTotal, firstYearNeed: yr1,
     total, rungs, walled, transfers, returnNow: now$, returnRecommended: rec$, returnGain: rec$ - now$, overHold,
     stressWalk: { today: sNow, recommended: sRec }, tapOrder: F.tapOrder, refill: F.refill, notes,
   };
