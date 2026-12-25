@@ -2,6 +2,7 @@
 // except health, sign-in and this API's own description. The caller's firm comes from their sign-in,
 // never from the request, so a caller cannot reach another firm's data by changing a URL.
 import http from 'node:http';
+import { CASH_LINES, TIMING_PRESETS, MONTHS } from '../../engine/src/monthly.ts';
 import type { Db } from './db.ts';
 import { authenticate, can, checkPassword, createApiKey, endSession, hashPassword, newId, now, passwordProblem, ROLES, startSession, type Principal, type Role } from './auth.ts';
 import * as S from './store.ts';
@@ -96,7 +97,7 @@ export function createApp(db: Db, opt: AppOptions = {}) {
       } },
 
     // ---- runs -----------------------------------------------------------------------------------
-    { method: 'POST', path: '/v1/clients/:key/runs', role: 'viewer', tag: 'Runs', summary: `Run the engine on a client: ${RUN_TYPES.join(', ')}. Saved with the versions used (?save=false to skip saving)`, body: '{type, settings?, overrides?, montecarlo?, ladder? (rung policies: {stress, operating:{basis, days|months|amount}, opReserve:{…}, strategic:{…}}), stress?, portfolio?}',
+    { method: 'POST', path: '/v1/clients/:key/runs', role: 'viewer', tag: 'Runs', summary: `Run the engine on a client: ${RUN_TYPES.join(', ')}. Saved with the versions used (?save=false to skip saving)`, body: '{type, settings?, overrides?, montecarlo?, ladder? (rung policies: {stress, operating:{basis, days|months|amount}, opReserve:{…}, strategic:{…}}), cash? (monthly timing: {fyStart, timing:{line: pattern or 12 weights Jan–Dec}, actuals, restricted}), year?, stress?, portfolio?}',
       h: async c => {
         const b = (await c.body()) as RunRequest; if (!b || !RUN_TYPES.includes(b.type)) throw new HttpError(400, `type must be one of ${RUN_TYPES.join(', ')}.`);
         if (!(await S.getRecord(db, c.p.firmId, 'client', c.params.key))) throw new HttpError(404, `No client ${c.params.key}.`);
@@ -105,6 +106,8 @@ export function createApp(db: Db, opt: AppOptions = {}) {
     { method: 'GET', path: '/v1/clients/:key/runs', role: 'viewer', tag: 'Runs', summary: 'Saved runs for a client, newest first', h: async c => S.listRuns(db, c.p.firmId, c.params.key) },
     { method: 'GET', path: '/v1/runs/:id', role: 'viewer', tag: 'Runs', summary: 'One saved run with its inputs and result', h: async c => ({ ...must(await S.getRun(db, c.p.firmId, c.params.id), 'run'), label: LABEL }) },
     { method: 'GET', path: '/v1/defaults/settings', role: 'viewer', tag: 'Runs', summary: 'Starting settings a run uses when none are given', h: async () => DEFAULT_SETTINGS },
+
+    { method: 'GET', path: '/v1/defaults/cash-timing', role: 'viewer', tag: 'Runs', summary: 'Lines and ready-made patterns for monthly cash timing', h: async () => ({ lines: CASH_LINES, patterns: TIMING_PRESETS, months: MONTHS }) },
 
     // ---- firm market data -----------------------------------------------------------------------
     { method: 'GET', path: '/v1/firm-data', role: 'viewer', tag: 'Firm data', summary: 'Every kind of firm market data, its versions and status',

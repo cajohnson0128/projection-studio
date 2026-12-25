@@ -15,6 +15,7 @@
 import { forecastInputFor, poolMix, type Workspace } from './client.ts';
 import { runForecast, Rules } from './forecast.ts';
 import { poolKind, poolTier, STRESS_PRESETS, stressName, netCash, tierReview } from './liquidity.ts';
+import { hasTiming, monthsOfYear } from './monthly.ts';
 import type { Pool, PoolMix, Settings, ForecastResult } from './types.ts';
 
 export const RUNGS = ['operating', 'opReserve', 'strategic', 'longTerm'] as const;
@@ -142,9 +143,13 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
     if (b === 'stress') return { basis: b, target: sv ?? 0 };
     return { basis: b, target: Math.max(pv ?? 0, sv ?? 0) };
   };
-  const opStress = Math.max(floor$, Math.min(stressTotal, yr1));
+  // When the client's monthly timing is known, operating cash must also carry its lowest month (monthly.ts). A policy
+  // the client set itself, or "keep what is held", is left alone and flagged instead.
+  const MY = hasTiming(d.cash) ? monthsOfYear(d, M, Math.min(ri, M.res.length - 1), 0, T.fl) : null, dip = MY ? MY.hiddenDip : 0;
+  const opStress = Math.max(floor$, Math.min(stressTotal, yr1), MY ? MY.openingNeeded : 0);
   const op = { policy: policy$(opP), stress: opStress, ...choose(opP, policy$(opP), opStress, held.operating.amt) };
-  const resStress = Math.max(0, stressTotal - op.target);
+  if (MY && !pol.operating) op.target = Math.max(op.target, MY.openingNeeded);
+  const resStress = Math.max(0, stressTotal + dip - op.target);
   const res = { policy: policy$(resP), stress: resStress, ...choose(resP, policy$(resP), resStress, held.opReserve.amt) };
   const st = { policy: policy$(stP), stress: null as number | null, ...choose({ ...stP, basis: stP.basis === 'stress' ? 'held' : stP.basis === 'larger' ? 'policy' : stP.basis }, policy$(stP), null, held.strategic.amt) };
   const total = RUNGS.reduce((a, k) => a + held[k].amt, 0);
@@ -182,7 +187,7 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
 
   // ---- cost of holding more than the stress needs ------------------------------------------------
   const liqRate = (op.target + res.target) > 0 ? (op.target * rec.operating.ret + res.target * rec.opReserve.ret) / (op.target + res.target) : rec.opReserve.ret;
-  const liqStress = Math.max(floor$, stressTotal), spread = Math.max(0, ltRec.ret - liqRate);
+  const liqStress = Math.max(floor$, stressTotal + dip, MY ? MY.openingNeeded : 0), spread = Math.max(0, ltRec.ret - liqRate);
   const usesPolicy = (p: RungPolicy) => (p.basis || 'policy') === 'policy' || p.basis === 'larger';
   const liqPolicy = (usesPolicy(opP) ? op.policy ?? 0 : op.stress) + (usesPolicy(resP) ? res.policy ?? 0 : res.stress);
   /** Policy targets above what the stress needs, and today's operating + reserve cash above it, with the expected return given up each year. */
@@ -215,6 +220,8 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
   else if (overHold.heldExcess > Math.max(50, 0.1 * liqStress)) notes.push(`Operating and reserve cash today is about ${K$(overHold.heldExcess)} more than a ${stressName(stress)} needs, giving up about ${K$(overHold.heldCost)} a year of expected return.`);
   if (unfunded.operating + unfunded.opReserve + unfunded.strategic > 0.5) notes.push(`The targets need ${K$(unfunded.operating + unfunded.opReserve + unfunded.strategic)} more than all of the organization's operating, reserve and sellable long-term money together.`);
   if (held.longTerm.amt > 0 && target.longTerm < 0.5 * held.longTerm.amt) notes.push(`Meeting these targets would move ${Math.round((1 - target.longTerm / held.longTerm.amt) * 100)}% of long-term assets into cash and short bonds.`);
+  if (MY && op.target < MY.openingNeeded - 0.5) notes.push(`The operating ${op.basis === 'held' ? 'cash held' : 'policy'} (${Math.round(op.target / day)} days) does not cover the client's lowest month: staying above the ${T.fl}-day floor through ${MY.low.month} takes ${Math.round(MY.openingNeededDays)} days at the start of the year.`);
+  else if (MY && dip > 0.5) notes.push(`Targets include ${K$(dip)} for the dip within the year (low month ${MY.low.month}); the stress test itself looks at year-end balances.`);
   if (!sNow.holds) notes.push(`Today's ladder would need ${K$(sNow.forcedSale)} of long-term assets sold in a ${stressName(stress)} (first in FY${sNow.forcedYear}).`);
   if (sRec.holds) notes.push(`The recommended ladder rides out a ${stressName(stress)} without selling long-term assets.`); else if (sRec.forcedSale >= 0.5) notes.push(`The recommended ladder would still need ${K$(sRec.forcedSale)} of long-term assets sold in a ${stressName(stress)}${sRec.topUp != null ? `; about ${K$(sRec.topUp)} more in the operating reserve would ride it out (moving long-term money into cash also cuts its spending draws)` : '; there is not enough sellable long-term money to close the gap, so spending or costs would have to change'}.`);
   else notes.push(`Even after using every rung, operating cash would still fall to ${Math.round(sRec.minDays)} days in a ${stressName(stress)}, below the ${T.fl}-day floor: the organization does not have enough reachable money, so spending, costs or borrowing would have to change.`);
@@ -246,6 +253,7 @@ export function ladderReview(ws: Workspace, key: string, S: Settings, o: LadderO
 
   return {
     label: 'Prototype, not for client use.', beforeAfter, stress, stressName: stressName(stress), portfolio: rR.p.n, expensesPerDay: day, floorDays: T.fl, floor: floor$, stressNeed: stressTotal, firstYearNeed: yr1,
+    seasonal: MY && { lowMonth: MY.low.month, lowDays: MY.low.days, hiddenDip: dip, openingNeeded: MY.openingNeeded, openingNeededDays: MY.openingNeededDays },
     total, rungs, walled, transfers, returnNow: now$, returnRecommended: rec$, returnGain: rec$ - now$, overHold,
     stressWalk: { today: sNow, recommended: sRec }, tapOrder: F.tapOrder, refill: F.refill, notes,
   };

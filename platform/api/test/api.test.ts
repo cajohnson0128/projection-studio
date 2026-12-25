@@ -195,3 +195,16 @@ test("liquidity ladder over the API: the client's policy, firm rules, and a save
   assert.equal((await A.post(`/v1/firm-data/ladder_rules`, { data: { rules: { operating: { maxLoss: -1 } } } })).body.checks[0].level, 'error');
   for (const type of ['liquidity', 'pools']) assert.equal((await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type })).status, 201, type);
 });
+
+test('monthly cash over the API: saved timing, a stress, the ladder link, and plain refusals', async () => {
+  const c = (await A.get(`/v1/clients/${LKEY}`)).body, cash = { fyStart: 7, timing: { core: 'twoTerm', gifts: 'yearEndGiving' } };
+  assert.equal((await A.put(`/v1/clients/${LKEY}`, { ...c.data, cash })).status, 200);
+  const r = await A.post(`/v1/clients/${LKEY}/runs`, { type: 'monthlycash', stress: 'covid' });
+  assert.equal(r.status, 201, JSON.stringify(r.body).slice(0, 300));
+  const m = r.body.result;
+  assert.equal(m.year.months.length, 12); assert.equal(m.timingEntered, true); assert.equal(m.stress.key, 'covid');
+  assert.equal((await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type: 'ladder' })).body.result.seasonal.lowMonth, m.year.low.month);
+  for (const bad of [{ cash: { fyStart: 0 } }, { cash: { timing: { core: [1] } } }, { stress: 'nope' }, { year: 1999 }]) assert.equal((await A.post(`/v1/clients/${LKEY}/runs?save=false`, { type: 'monthlycash', ...bad })).status, 400, JSON.stringify(bad));
+  assert.ok((await A.get('/v1/defaults/cash-timing')).body.patterns.twoTerm);
+  assert.equal((await A.put(`/v1/clients/${LKEY}`, c.data)).status, 200);
+});
